@@ -465,3 +465,94 @@ describe("insights", () => {
     expect(paused.value).toBe(20);
   });
 });
+
+describe("settings", () => {
+  it("counts orders in every status", async () => {
+    await loginAsDemo();
+    const counts = await ordersApi.counts();
+    const total = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0);
+    expect(total).toBe((await ordersApi.list({ pageSize: 1 })).total);
+    expect(counts.pending).toBe(
+      (await ordersApi.list({ status: "pending", pageSize: 1 })).total,
+    );
+  });
+
+  it("updates the store's public details and logo", async () => {
+    await loginAsDemo();
+    const logo = await storeApi.upload(
+      new File([new Uint8Array([1, 2, 3])], "logo.png", { type: "image/png" }),
+    );
+    const store = await storeApi.update({
+      name: "Adire House Lagos",
+      description: "Hand-dyed textiles and jewellery from Lagos makers.",
+      category: "Fashion",
+      logo,
+    });
+    expect(store.name).toBe("Adire House Lagos");
+    expect(store.logoUrl).toBe(logo.url);
+    expect((await storeApi.get()).name).toBe("Adire House Lagos");
+
+    const err = await rejection(
+      storeApi.update({ ...store, description: "Too short", logo: null }),
+    );
+    expect(err.fieldErrors?.description).toBeDefined();
+  });
+
+  it("won't edit a store that hasn't been submitted", async () => {
+    await signUpNewSeller("draft@example.com");
+    const err = await rejection(
+      storeApi.update({
+        name: "Early",
+        description: "A store that isn't set up yet, trying to change.",
+        category: "Fashion",
+        logo: null,
+      }),
+    );
+    expect(err.status).toBe(409);
+  });
+
+  it("updates the seller's details", async () => {
+    await loginAsDemo();
+    const user = await authApi.updateProfile({
+      firstName: "Amaka",
+      lastName: "Obi",
+      phone: "0803 555 0142",
+    });
+    expect(user.lastName).toBe("Obi");
+    const err = await rejection(
+      authApi.updateProfile({ ...user, phone: "12345" }),
+    );
+    expect(err.fieldErrors?.phone).toBeDefined();
+  });
+
+  it("changes the password only with the current one", async () => {
+    await loginAsDemo();
+    const wrong = await rejection(
+      authApi.changePassword({
+        currentPassword: "nope",
+        newPassword: "new-pass-1",
+      }),
+    );
+    expect(wrong.fieldErrors?.currentPassword).toBeDefined();
+
+    await authApi.changePassword({
+      currentPassword: DEMO_PASSWORD,
+      newPassword: "new-pass-1",
+    });
+    await authApi.logout();
+    await rejection(
+      authApi.login({ email: DEMO_EMAIL, password: DEMO_PASSWORD }),
+    );
+    await authApi.login({ email: DEMO_EMAIL, password: "new-pass-1" });
+  });
+
+  it("shows only the end of the payout account number", async () => {
+    await loginAsDemo();
+    const account = await storeApi.payoutAccount();
+    expect(account).toEqual({
+      bankName: "GTBank",
+      accountName: "Adire House Ltd",
+      accountNumberLast4: "6789",
+    });
+  });
+});

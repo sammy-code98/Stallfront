@@ -1,6 +1,10 @@
 import { HttpResponse, http } from "msw";
 import { z } from "zod";
-import { AccountType } from "@/api/contracts";
+import {
+  AccountType,
+  PasswordChangeInput,
+  ProfileInput,
+} from "@/api/contracts";
 import { db, type UserRecord } from "../db";
 import { DEMO_EMAIL } from "../seed";
 import {
@@ -282,13 +286,51 @@ export const authHandlers = [
     api("/me"),
     route(async ({ request }) => {
       const user = requireUser(request);
-      const parsed = z
-        .object({ accountType: AccountType })
-        .safeParse(await readJson(request));
-      if (!parsed.success) return validationError(parsed.error);
-      user.accountType = parsed.data.accountType;
+      const body = await readJson(request);
+      // Either the account type (chosen once, before onboarding) or the
+      // seller's own details from settings.
+      const isProfile = ["firstName", "lastName", "phone"].some(
+        (key) => key in body,
+      );
+      if (!isProfile) {
+        const parsed = z.object({ accountType: AccountType }).safeParse(body);
+        if (!parsed.success) return validationError(parsed.error);
+        if (user.accountType && user.accountType !== parsed.data.accountType) {
+          const store = db.state.stores.find((s) => s.vendorId === user.id);
+          if (store && store.status !== "draft") {
+            return error(409, "Your account type can't change after setup.");
+          }
+        }
+        user.accountType = parsed.data.accountType;
+      } else {
+        const parsed = ProfileInput.safeParse(body);
+        if (!parsed.success) return validationError(parsed.error);
+        Object.assign(user, parsed.data);
+      }
       db.commit();
       return HttpResponse.json(publicUser(user));
+    }),
+  ),
+
+  http.post(
+    api("/me/password"),
+    route(async ({ request }) => {
+      const user = requireUser(request);
+      const parsed = PasswordChangeInput.safeParse(await readJson(request));
+      if (!parsed.success) return validationError(parsed.error);
+      if (parsed.data.currentPassword !== user.password) {
+        return error(400, "Your current password isn't right.", {
+          fieldErrors: { currentPassword: "Incorrect password" },
+        });
+      }
+      if (parsed.data.newPassword === user.password) {
+        return error(422, "Choose a password you haven't used here before.", {
+          fieldErrors: { newPassword: "Use a new password" },
+        });
+      }
+      user.password = parsed.data.newPassword;
+      db.commit();
+      return HttpResponse.json({ ok: true });
     }),
   ),
 

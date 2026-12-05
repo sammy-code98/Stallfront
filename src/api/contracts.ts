@@ -363,3 +363,52 @@ export type FinancialSummary = z.infer<typeof FinancialSummary>;
 
 /** Platform commission taken from each delivered order. */
 export const PLATFORM_FEE_RATE = 0.05;
+
+// ─── Settings ────────────────────────────────────────────────────────────────
+
+/** How many orders the seller has in each status, for filters and badges. */
+export const OrderCounts = z.record(OrderStatus, z.number().int());
+export type OrderCounts = z.infer<typeof OrderCounts>;
+
+export const StoreProfileInput = z.object({
+  name: z.string().trim().min(2, "Enter your store's name").max(60),
+  description: z
+    .string()
+    .trim()
+    .min(20, "Write at least 20 characters")
+    .max(300, "Keep it under 300 characters"),
+  category: z.string().min(1, "Choose a category"),
+  logo: Upload.nullable(),
+});
+export type StoreProfileInput = z.infer<typeof StoreProfileInput>;
+
+export const ProfileInput = z.object({
+  firstName: z.string().trim().min(1, "Enter your first name").max(40),
+  lastName: z.string().trim().min(1, "Enter your last name").max(40),
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (v) => /^(\+?234|0)[789][01]\d{8}$/.test(v.replace(/[\s-]/g, "")),
+      "Enter a Nigerian mobile number, like 0803 123 4567",
+    ),
+});
+export type ProfileInput = z.infer<typeof ProfileInput>;
+
+export const PasswordChangeInput = z.object({
+  currentPassword: z.string().min(1, "Enter your current password"),
+  newPassword: z
+    .string()
+    .min(8, "Use at least 8 characters")
+    .regex(/[\d\W_]/, "Include a number or symbol"),
+});
+export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
+
+/** Where payouts are sent, from the payment step of onboarding. */
+export const PayoutAccount = z.object({
+  bankName: z.string(),
+  accountName: z.string(),
+  /** Only the last four digits leave the server. */
+  accountNumberLast4: z.string(),
+});
+export type PayoutAccount = z.infer<typeof PayoutAccount>;

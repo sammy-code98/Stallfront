@@ -45,7 +45,8 @@ export interface DbState {
   nextOrderNumber: number;
 }
 
-export const DB_VERSION = 1;
+/** Bump when the seed or the shape changes; older saves are replaced. */
+export const DB_VERSION = 2;
 
 export interface Persistence {
   load(): Promise<DbState | undefined>;

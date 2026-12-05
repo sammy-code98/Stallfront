@@ -117,9 +117,12 @@ export default function FileField({
               <p className="truncate text-sm font-medium text-brand-black">
                 {value.name}
               </p>
-              <p className="text-xs text-brand-grey">
-                {formatSize(value.size)}
-              </p>
+              {/* Files saved earlier only have a URL, so no size. */}
+              {value.size > 0 && (
+                <p className="text-xs text-brand-grey">
+                  {formatSize(value.size)}
+                </p>
+              )}
             </>
           ) : (
             <>

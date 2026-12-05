@@ -13,6 +13,8 @@ export const PasswordField = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         type={isVisible ? "text" : "password"}
         labelPlacement="outside"
+        // Without a placeholder HeroUI puts an outside label inside the field.
+        placeholder=" "
         size="lg"
         variant="bordered"
         radius="sm"

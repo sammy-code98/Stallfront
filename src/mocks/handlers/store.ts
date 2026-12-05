@@ -1,6 +1,10 @@
 import { HttpResponse, http } from "msw";
 import { z } from "zod";
-import { OnboardingSection, requiredSections } from "@/api/contracts";
+import {
+  OnboardingSection,
+  StoreProfileInput,
+  requiredSections,
+} from "@/api/contracts";
 import { db } from "../db";
 import {
   api,
@@ -10,6 +14,7 @@ import {
   requireStore,
   requireUser,
   route,
+  validationError,
 } from "../http";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -26,6 +31,37 @@ export const storeHandlers = [
     route(({ request }) =>
       HttpResponse.json(requireStore(requireUser(request))),
     ),
+  ),
+
+  http.patch(
+    api("/store"),
+    route(async ({ request }) => {
+      const user = requireUser(request);
+      const store = requireStore(user);
+      if (store.status === "draft") {
+        return error(409, "Finish setting up your store first.");
+      }
+      const parsed = StoreProfileInput.safeParse(await readJson(request));
+      if (!parsed.success) return validationError(parsed.error);
+      const { logo, ...details } = parsed.data;
+      Object.assign(store, details, { logoUrl: logo?.url ?? null });
+      db.commit();
+      return HttpResponse.json(store);
+    }),
+  ),
+
+  http.get(
+    api("/payout-account"),
+    route(({ request }) => {
+      const user = requireUser(request);
+      const payment = db.state.onboarding[user.id]?.sections.payment;
+      if (!payment) return error(404, "No payout account yet.");
+      return HttpResponse.json({
+        bankName: String(payment.bankName ?? ""),
+        accountName: String(payment.bankAcctName ?? ""),
+        accountNumberLast4: String(payment.bankAcct ?? "").slice(-4),
+      });
+    }),
   ),
 
   http.get(

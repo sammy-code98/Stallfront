@@ -15,18 +15,23 @@ import {
   Onboarding,
   OnboardingSection,
   Order,
+  OrderCounts,
   OrderList,
   OrderQuery,
   OrderStatus,
+  PasswordChangeInput,
   Payout,
+  PayoutAccount,
   Product,
   ProductInput,
   ProductList,
   ProductQuery,
+  ProfileInput,
   Range,
   ResetToken,
   Session,
   Store,
+  StoreProfileInput,
   Upload,
   User,
 } from "./contracts";
@@ -83,6 +88,12 @@ export const authApi = {
   setAccountType: async (accountType: AccountType) =>
     parse(User, (await http.patch("/me", { accountType })).data),
 
+  updateProfile: async ({ firstName, lastName, phone }: ProfileInput) =>
+    parse(User, (await http.patch("/me", { firstName, lastName, phone })).data),
+
+  changePassword: async (input: PasswordChangeInput) =>
+    parse(Ok, (await http.post("/me/password", input)).data),
+
   logout: async () => {
     try {
       await http.post("/auth/logout");
@@ -97,6 +108,12 @@ export const authApi = {
 
 export const storeApi = {
   get: async () => parse(Store, (await http.get("/store")).data),
+
+  update: async (input: StoreProfileInput) =>
+    parse(Store, (await http.patch("/store", input)).data),
+
+  payoutAccount: async () =>
+    parse(PayoutAccount, (await http.get("/payout-account")).data),
 
   getOnboarding: async () =>
     parse(Onboarding, (await http.get("/onboarding")).data),
@@ -146,6 +163,9 @@ export const productsApi = {
 export const ordersApi = {
   list: async (query: OrderQuery = {}) =>
     parse(OrderList, (await http.get("/orders", { params: query })).data),
+
+  counts: async () =>
+    parse(OrderCounts, (await http.get("/orders/counts")).data),
 
   get: async (id: string) =>
     parse(Order, (await http.get(`/orders/${id}`)).data),

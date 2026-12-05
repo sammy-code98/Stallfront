@@ -114,7 +114,7 @@ A trader's stall at dusk: the surroundings are dark and warm, and a single marig
 
 Density is moderate and unhurried. Sellers are often one person working on a phone between other jobs, so screens keep one clear column of intent, generous spacing and plain language. Motion is rare and authored: content settles into place once, quickly, and never decorates repeated actions.
 
-The dashboard surfaces (sidebar, dashboard home, banners and cards) predate this system and have not been brought in line yet. Treat the auth and landing screens as the reference implementation.
+Working screens (the dashboard) follow the same system in Operate mode: an ink sidebar as the dusk, white pages with hairline lists, and marigold only on the one action that moves the seller forward.
 
 **Key Characteristics:**
 - Monochrome ink-on-white working surfaces; marigold is the only accent.
@@ -143,7 +143,17 @@ A night-market palette: near-black ink and clean white, with marigold used spari
 - **Field Border** (#E4E4E7): resting border of input fields.
 
 ### Status
-- **Alert Orange** (#FF5722): errors and urgent states only.
+- **Alert Orange** (#FF5722): errors and urgent states only, such as the dot beside new orders waiting to be accepted.
+
+Status chips pair a 6px dot with a word on a pale tint, so state never relies on colour alone:
+- **Attention** (Marigold Cream ground, #6B4300 text, Amber Glow dot): waiting on the seller, such as a pending order.
+- **Neutral** (Cool Mist ground, ink text and dot): in progress, such as processing or a draft.
+- **Info** (#EEF3FF ground, #1E3A8A text, #2563EB dot): on its way or scheduled.
+- **Success** (#ECF7EF ground, #14532D text, #16A34A dot): done, such as delivered, active or paid.
+- **Muted** (Mist ground, Slate Text): finished with, such as cancelled, archived or ended.
+- **Alert** (#FFF1EC ground, #9A2C0B text, Alert Orange dot): gone wrong, such as returned.
+
+Stock levels and destructive actions use the darker text tones: #8A5300 for low stock and #B42F0A for out of stock, Delete and Cancel order.
 
 ### Named Rules
 **The One Light Rule.** Market Marigold appears on one element per view, the main action. If two things are marigold, one of them is wrong.
@@ -195,8 +205,9 @@ Gently rounded and consistent: 8px on every control (buttons, inputs, chips) and
 ### Buttons
 Firm and plain: solid fills, 8px corners, semibold labels that name the action.
 - **Shape:** gently rounded (8px).
-- **Primary (Market Marigold):** marigold fill, black label, 48px tall with 24px side padding. The main action on any view.
-- **Ink:** black fill, white label, same size. The submit button of task forms ("Sign in", "Get OTP").
+- **Primary (Market Marigold):** marigold fill, black label, 48px tall with 24px side padding (40px in the dashboard). The main action on any view: "Add product", "Accept order", "New coupon". Hide a page header's copy of it when an empty state already offers it.
+- **Ink:** black fill, white label, same size. The submit button of task forms ("Sign in", "Save changes").
+- **Outline:** Paper with a 1px border at 15% black; secondary actions ("Archive", "Edit"). A danger variant uses #B42F0A text and border for "Delete" and "Cancel order", and anything irreversible asks first in a small dialog.
 - **Outline on dark:** transparent with a 1px Paper border at 35% opacity and a white label; hover adds a 10% Paper tint. The secondary action over photography or ink bands ("Explore the live demo").
 - **Press:** a quick scale-down on press (HeroUI's press feedback); loading states replace the trailing icon with a spinner and keep the label.
 - **Small header variant:** 32px tall, 12px padding, used only in page headers.
@@ -206,6 +217,18 @@ Firm and plain: solid fills, 8px corners, semibold labels that name the action.
 - **Focus:** the border darkens to ink; links and custom controls get a 2px Night Market Ink outline with 3px offset.
 - **Error:** Alert Orange border and message under the field, written as what went wrong and how to fix it.
 - **Trailing controls:** password visibility toggles sit inside the field on the right, in muted grey.
+
+### Selected controls
+Radios, checkboxes and switches use Night Market Ink when selected (HeroUI's primary colour is set to ink). Marigold is never a control state.
+
+### Dashboard shell (signature)
+- **Sidebar (1024px+):** a 15.5rem Night Market Ink column, sticky at full height: logo, the store (avatar, name, and "Under review", "Open for orders" or "Demo store, sample data"), six links, and the seller with a log-out button at the foot. The active link is Paper on a 10% Paper tint; the others are Paper at 65%. Links that need an approved store show a small lock until approval.
+- **Below 1024px:** a slim Paper top bar (store avatar and name, menu button) opens the same ink panel as a drawer from the left.
+- **Below 768px:** a bottom tab bar adds Home, Orders, Products and Payouts within thumb reach; an Alert Orange dot on Orders means new orders are waiting.
+- **Pages:** max 72rem wide, 40px gutters on desktop. Each opens with a page header: Title, one line of Slate Text saying what the page is for, and the page's main action on the right.
+
+### Lists and tables
+Rows are separated by hairlines, never boxed. From 768px lists are real tables (fixed column widths, Label-size Slate Text headers, tabular numerals, right-aligned money); on phones the same rows stack into two-line items. Filters sit in one row above: status filters as a row of plain text buttons, with the selected one solid ink, then search and selects. Filters live in the URL. Loading shows grey placeholder rows in the shape of the list; empty states say what will appear and offer the next step.
 
 ### Navigation
 - **Header:** logo mark (28px) with the "Stallfront" wordmark (1.125rem, 600, tight tracking) on the left; on the right, a text link and at most one small marigold button.

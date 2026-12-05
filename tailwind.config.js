@@ -43,9 +43,16 @@ export default {
   darkMode: "class",
   plugins: [
     heroui({
-      // Focus rings use Night Market Ink, per DESIGN.md.
-      themes: { light: { colors: { focus: "#020617" } } },
+      // Focus rings and selected controls (radios, checkboxes, switches) use
+      // Night Market Ink, per DESIGN.md; marigold stays for the main action.
+      themes: {
+        light: {
+          colors: {
+            focus: "#020617",
+            primary: { DEFAULT: "#020617", foreground: "#FFFFFF" },
+          },
+        },
+      },
     }),
   ],
 };
-

@@ -411,8 +411,16 @@ export function seedDatabase(nowDate: Date): DbState {
     stores: [store],
     onboarding: {
       [DEMO_USER_ID]: {
-        sections: {},
-        completed: [],
+        // The demo seller's payout account; other onboarding answers aren't
+        // needed after approval.
+        sections: {
+          payment: {
+            bankName: "GTBank",
+            bankAcct: "0123456789",
+            bankAcctName: "Adire House Ltd",
+          },
+        },
+        completed: ["payment"],
         submittedAt: store.submittedAt,
       },
     },

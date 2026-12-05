@@ -41,6 +41,21 @@ export const orderHandlers = [
   ),
 
   http.get(
+    api("/orders/counts"),
+    route(({ request }) => {
+      const user = requireUser(request);
+      requireApprovedStore(user);
+      const counts = Object.fromEntries(
+        OrderStatus.options.map((status) => [status, 0]),
+      );
+      for (const order of db.state.orders) {
+        if (order.vendorId === user.id) counts[order.status] += 1;
+      }
+      return HttpResponse.json(counts);
+    }),
+  ),
+
+  http.get(
     api("/orders/:id"),
     route(({ request, params }) => {
       const user = requireUser(request);

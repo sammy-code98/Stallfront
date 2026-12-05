@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { createBrowserRouter } from "react-router";
+import { Navigate, createBrowserRouter } from "react-router";
 import {
   AuthRoutes,
   OtherAuthRoutes,
@@ -11,6 +11,7 @@ import HomeLayout from "./layouts/Home.layout";
 import AuthLayout from "./layouts/Auth.layout";
 import DashboardLayout from "./layouts/Dashboard.layout";
 import ErrorPage from "./pages/ErrorPage";
+import RequireApproved from "./pages/Dashboard/RequireApproved";
 
 const HomePage = lazy(() => import("./pages/Home"));
 const LoginPage = lazy(() => import("./pages/Auth/Login"));
@@ -34,9 +35,21 @@ const OnboardingStart = lazy(() =>
 );
 const OnboardingStepPage = lazy(() => import("./pages/Onboarding/StepPage"));
 const OnboardingReview = lazy(() => import("./pages/Onboarding/Review"));
-const DashboardHomePage = lazy(
-  () => import("./pages/Dashboard/DashboardHeroSection"),
+const DashboardHome = lazy(() => import("./pages/Dashboard/Home"));
+const OrdersPage = lazy(() => import("./pages/Dashboard/Orders"));
+const OrderDetail = lazy(() => import("./pages/Dashboard/Orders/OrderDetail"));
+const ProductsPage = lazy(() => import("./pages/Dashboard/Products"));
+const EditProductPage = lazy(
+  () => import("./pages/Dashboard/Products/ProductEditor"),
 );
+const NewProductPage = lazy(() =>
+  import("./pages/Dashboard/Products/ProductEditor").then((m) => ({
+    default: m.NewProductPage,
+  })),
+);
+const PromotionsPage = lazy(() => import("./pages/Dashboard/Promotions"));
+const PayoutsPage = lazy(() => import("./pages/Dashboard/Payouts"));
+const SettingsPage = lazy(() => import("./pages/Dashboard/Settings"));
 
 /**
  * Each <Gate> admits visitors at one stage of the seller journey (signed
@@ -116,7 +129,34 @@ export const router = createBrowserRouter([
           {
             element: <DashboardLayout />,
             children: [
-              { path: dashboardRoutes.home, element: <DashboardHomePage /> },
+              {
+                path: "/dashboard",
+                element: <Navigate to={dashboardRoutes.home} replace />,
+              },
+              { path: dashboardRoutes.home, element: <DashboardHome /> },
+              { path: dashboardRoutes.settings, element: <SettingsPage /> },
+              {
+                // Selling pages need an approved store.
+                element: <RequireApproved />,
+                children: [
+                  { path: dashboardRoutes.orders, element: <OrdersPage /> },
+                  { path: "/dashboard/orders/:id", element: <OrderDetail /> },
+                  { path: dashboardRoutes.products, element: <ProductsPage /> },
+                  {
+                    path: dashboardRoutes.newProduct,
+                    element: <NewProductPage />,
+                  },
+                  {
+                    path: "/dashboard/products/:id",
+                    element: <EditProductPage />,
+                  },
+                  {
+                    path: dashboardRoutes.promotions,
+                    element: <PromotionsPage />,
+                  },
+                  { path: dashboardRoutes.payouts, element: <PayoutsPage /> },
+                ],
+              },
             ],
           },
         ],

@@ -40,17 +40,20 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] The mock database writes before it responds, so a save survives closing the tab
 - [x] Tests: 34 (API contract, onboarding order, durability, form rules)
 
-## Phase 3: Dashboard pages
-- [ ] Products: list, add/edit with images, categories, stock levels and low-stock alerts
-- [ ] Orders: list with filters, detail page, status changes (pending → shipped → delivered, returns)
-- [ ] Promotions: coupon codes
-- [ ] Financials: revenue (from orders), payouts
-- [ ] Store settings and account
-- [ ] Cut Messages and Expenses from the sidebar
+## Phase 3: Dashboard pages ✓
+- [x] New dashboard shell: ink sidebar on desktop, drawer menu on tablets, bottom tabs on phones; selling pages lock (and unlock by themselves) while a store is under review
+- [x] Products: list with status, category, low-stock and search filters kept in the URL; add and edit with up to six photos, naira prices, compare-at price, stock and alert level; drafts, archive and restore, delete (refused for products with orders)
+- [x] Orders: list with status counts, search and date range; detail page with items, totals, the seller's share after the fee, customer, history, and the next step as one button; cancelling and returns ask first
+- [x] Promotions: coupon codes with percentage or fixed discounts, minimum spend, usage limit and dates; pause with a switch; edit in a side panel with a live preview
+- [x] Payouts: next payout and bank account, earnings by period with a chart, payout history
+- [x] Settings: store details and logo, the seller's own details, password change (new API endpoints with tests)
+- [x] Messages and Expenses cut; the old placeholder dashboard widgets removed
+- [x] Tests: 49 (new endpoints, money and date formatting, product and coupon form rules)
 
 ## Phase 4: Real data and demo account
-- [ ] KPIs, sales chart, top sellers and low-stock list calculated from the data
-- [ ] "Try the demo" sign-in button and a "Reset demo data" button
+- [x] KPIs, sales chart, top sellers and low-stock list calculated from the data (done in Phase 3: the dashboard home shows what needs doing, sales and lists from the API)
+- [x] "Try the demo" sign-in button (done in Phase 1)
+- [ ] "Reset demo data" button
 
 ## Phase 5: Polish and testing
 - [ ] Loading, empty and error states on every page; 404 page; error boundary
