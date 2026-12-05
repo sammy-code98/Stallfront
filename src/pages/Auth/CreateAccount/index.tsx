@@ -47,7 +47,7 @@ export default function CreateAccountPage() {
   return (
     <div className="w-full">
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-brand-black">
           Create a seller account
         </h1>
         <p className="text-base text-brand-grey">
@@ -106,7 +106,7 @@ export default function CreateAccountPage() {
         <div className="pb-2 w-full z-30">
           <p className="text-brand-black pb-2">Phone Number</p>
           <PhoneInput
-            country={"us"}
+            country={"ng"}
             enableSearch
             placeholder="XXX XXX XXXX"
             value={phone}
@@ -220,7 +220,7 @@ export default function CreateAccountPage() {
             to={AuthRoutes.logIn}
             className="text-brand-black font-semibold hover:underline"
           >
-            Login
+            Log in
           </Link>
         </p>
       </div>

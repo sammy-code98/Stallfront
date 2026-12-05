@@ -9,7 +9,6 @@ import {
 
 import HomeLayout from "./layouts/Home.layout";
 import AuthLayout from "./layouts/Auth.layout";
-import OtherAuthLayout from "./layouts/OtherAuth.layout";
 import CompleteProfileLayout from "./layouts/CompleteProfile.layout";
 
 const HomePage = lazy(() => import("./pages/Home"));
@@ -73,11 +72,7 @@ export const router = createBrowserRouter([
         path: AuthRoutes.accountType,
         element: <AccountTypePage />,
       },
-    ],
-  },
-  {
-    element: <OtherAuthLayout />,
-    children: [
+
       {
         path: OtherAuthRoutes.waitlist,
         element: <WaitlistPage />,

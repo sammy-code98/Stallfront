@@ -27,6 +27,16 @@ A vendor dashboard for a multi-vendor e-commerce marketplace. Sellers create an 
 
 Stallfront is a front-end project. Its API is a typed REST contract, served in the browser by [MSW](https://mswjs.io) in both development and the deployed demo. The demo never goes down and needs no server, and each visitor gets their own data. Every request goes through one API client, so moving to a real back end only means changing `VITE_API_BASE_URL`.
 
+## The mock API
+
+Everything under `/api` is answered by MSW handlers in [`src/mocks/`](src/mocks), backed by a small database saved to IndexedDB.
+
+- **Demo account:** `demo@stallfront.app` / `demo1234`, an approved store with about 90 days of order history.
+- **Verification codes:** nothing is emailed. The API returns the code as `demoCode`, and the UI shows it.
+- **Store review:** a newly submitted store is approved automatically after 30 seconds.
+- **Failure testing:** run `localStorage.setItem("sf:chaos", "1")` in the console to make 15% of requests fail.
+- **Contract:** [`src/api/contracts.ts`](src/api/contracts.ts) defines every request and response with zod. The client checks every response against it, so the mocks can't drift from what the UI expects.
+
 ## Getting started
 
 Requires Node 22+ and Yarn 1.
@@ -42,6 +52,7 @@ yarn dev
 | `yarn dev` | Start the dev server |
 | `yarn build` | Type-check and build for production |
 | `yarn preview` | Serve the production build locally |
+| `yarn test` | API contract tests (Vitest + MSW in Node) |
 | `yarn lint` | ESLint |
 | `yarn typecheck` | TypeScript project build check |
 | `yarn format` / `format:check` | Prettier |
@@ -50,6 +61,8 @@ yarn dev
 
 ```
 src/
+  api/           API contract (zod), HTTP client and typed endpoints
+  mocks/         MSW handlers, in-browser database and seed data
   assets/        images and illustrations
   components/    shared UI and the per-step onboarding forms
   layouts/       auth, onboarding and dashboard shells

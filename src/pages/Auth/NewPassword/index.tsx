@@ -34,17 +34,13 @@ export default function NewPasswordPage() {
     navigate(AuthRoutes.logIn);
   };
   return (
-    <div className="space-y-6 w-full md:w-1/2">
+    <div className="w-full space-y-6">
       <div>
-        <Image
-          src={newPasswordImg}
-          alt="newPasswordImg"
-          className="rounded-none"
-        />
+        <Image src={newPasswordImg} alt="" className="rounded-none" />
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-brand-black">
           Set a new password
         </h1>
         <p className="text-base text-brand-grey">Change your password below.</p>

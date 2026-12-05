@@ -19,31 +19,19 @@ export default function WaitlistPage() {
   const onSubmit = (_data: WaitlistSchema) => {};
 
   return (
-    <div className="space-y-6 flex justify-center items-center flex-col  max-w-xl ">
+    <div className="w-full space-y-6">
       <div>
-        <Image
-          src={AccountTypeImg}
-          alt="AccountTypeImg"
-          className="rounded-none"
-        />
+        <Image src={AccountTypeImg} alt="" className="rounded-none" />
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-brand-black text-center">
           Stallfront is coming to your region soon!
         </h1>
         <p className="text-base text-brand-grey text-center">
           It looks like you're currently outside Nigeria. Unfortunately, we only
-          service regions within Nigeria at the moment.
-        </p>
-      </div>
-
-      <div>
-        <p className="text-base text-brand-grey text-center">
-          You can join the waitlist or{" "}
-          <span className="text-brand-black font-medium cursor-pointer underline">
-            change your region to continue.
-          </span>
+          service regions within Nigeria at the moment. Join the waitlist and
+          we’ll email you when we launch near you.
         </p>
       </div>
 

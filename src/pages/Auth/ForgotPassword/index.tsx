@@ -28,9 +28,9 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="py-12 space-y-6 flex justify-center items-center flex-col  max-w-xl ">
+    <div className="w-full space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-brand-black">
           Forgot password
         </h1>
         <p className="text-base text-brand-grey">
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
             to={AuthRoutes.logIn}
             className="text-brand-black font-semibold hover:underline"
           >
-            Login
+            Log in
           </Link>
         </p>
       </div>

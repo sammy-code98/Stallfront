@@ -19,13 +19,15 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] Replace the starter README
 
 ## Phase 1: Mock API (MSW)
-- [ ] `src/api/`: typed client (axios) and shared zod contracts for requests and responses
-- [ ] `src/mocks/`: in-browser database (vendors, stores, onboarding, products, orders, coupons, payouts, reviews) saved to IndexedDB
-- [ ] Seed script: a demo vendor with about 90 days of realistic orders
-- [ ] Endpoint handlers: auth (signup, code check, login + 2FA, password reset), onboarding, products, orders, coupons, payouts, store
-- [ ] Simulated delay (200–600 ms) and an optional "chaos" switch that makes some requests fail
-- [ ] Demo codes shown on screen; uploads stored as blobs
-- [ ] A new store is approved automatically about 30 s after the vendor submits it
+- [x] `src/api/`: typed client (axios), with zod contracts that every response is checked against
+- [x] `src/mocks/`: in-browser database (users, stores, onboarding, products, orders, coupons, payouts, uploads) saved to IndexedDB
+- [x] Seed data: a demo seller ("Adire House") with 30 products and about 90 days of orders, the same for every visitor
+- [x] Endpoint handlers: auth (signup, code check, login + 2FA, password reset, demo login), onboarding, uploads, products, orders, coupons, dashboard, financials, payouts, demo reset
+- [x] Simulated delay (200–600 ms) and a "chaos" switch (`localStorage["sf:chaos"] = "1"`)
+- [x] Codes are returned as `demoCode` (the screens that show them come in Phase 2); uploads stored as blobs
+- [x] A new store is approved automatically 30 s after the seller submits it
+- [x] Vitest: 26 tests run the real client against the handlers in Node
+- [x] Auth screens: two layouts merged into one simpler shell with a single photo instead of the carousel; react-slick removed
 
 ## Phase 2: Connect the flows
 - [ ] React Query hooks for each resource; real session handling
@@ -48,7 +50,7 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 ## Phase 5: Polish and testing
 - [ ] Loading, empty and error states on every page; 404 page; error boundary
 - [ ] Accessibility and mobile checks
-- [ ] Vitest + Testing Library for forms and helper functions
+- [ ] Testing Library tests for forms and helper functions (Vitest is already set up)
 - [ ] Playwright test of the whole flow: sign up → onboard → add a product → fulfil an order
 
 ## Phase 6: Ship

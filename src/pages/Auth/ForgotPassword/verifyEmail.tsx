@@ -50,11 +50,11 @@ export default function VerifyEmailPassword() {
   return (
     <div className="space-y-6">
       <div>
-        <Image src={TwoFaImg} alt="TwoFA" className="rounded-none" />
+        <Image src={TwoFaImg} alt="" className="rounded-none" />
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance text-brand-black">
           Email Verification
         </h1>
         <p className="text-base text-brand-grey">
