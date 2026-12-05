@@ -15,7 +15,7 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] Remove the leftover `console.log` calls and placeholder copy
 - [x] Match the React type definitions to React 18
 - [x] Fix schema bugs (last-name error message; website and map link should be optional)
-- [x] Add a Prettier config, `.env.example`, and a GitHub Actions check (lint, type check, build)
+- [x] Add a Prettier config and `.env.example`
 - [x] Replace the starter README
 
 ## Phase 1: Mock API (MSW)
