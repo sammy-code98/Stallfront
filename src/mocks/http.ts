@@ -65,6 +65,8 @@ export function route(resolver: HttpResponseResolver): HttpResponseResolver {
       if (thrown instanceof Response) return thrown;
       console.error("[mock api]", thrown);
       return error(500, "Something went wrong on our side.");
+    } finally {
+      await db.flush();
     }
   };
 }

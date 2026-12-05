@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button } from "@heroui/react";
-import { toast } from "react-toastify";
 import { IoIosArrowRoundForward } from "react-icons/io";
-import { authApi } from "@/api/endpoints";
-import { AuthRoutes, dashboardRoutes } from "@/types/routes";
+import { useDemoLogin } from "@/auth/useDemoLogin";
+import { AuthRoutes } from "@/types/routes";
 import Logo from "@/assets/logo.svg";
 import HeroPhoto from "@/assets/home/hero.webp";
 
@@ -41,22 +39,6 @@ const features = [
     body: "See what you've earned, what's on its way and when it lands. Payouts go out weekly.",
   },
 ];
-
-function useDemoLogin() {
-  const navigate = useNavigate();
-  const [isLoading, setLoading] = useState(false);
-  const start = async () => {
-    setLoading(true);
-    try {
-      await authApi.demoLogin();
-      navigate(dashboardRoutes.home);
-    } catch {
-      toast.error("The demo couldn't start. Please try again.");
-      setLoading(false);
-    }
-  };
-  return { start, isLoading };
-}
 
 export default function HomePage() {
   const navigate = useNavigate();

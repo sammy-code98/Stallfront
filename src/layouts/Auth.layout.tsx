@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation } from "react-router";
-import { AuthRoutes, OtherAuthRoutes, ProfileRoutes } from "@/types/routes";
+import { AuthRoutes, OtherAuthRoutes } from "@/types/routes";
 import HelmetHeader from "@/components/HelmetHeader";
 import Logo from "@/assets/logo.svg";
 import PanelPhoto from "@/assets/auth/panel.jpg";
@@ -40,10 +40,6 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   [OtherAuthRoutes.newPassword]: {
     title: "New password",
     description: "Choose a new password for your account.",
-  },
-  [ProfileRoutes.onboard]: {
-    title: "Welcome",
-    description: "Your store is set up and ready for review.",
   },
 };
 

@@ -1,21 +1,21 @@
-import { useState } from "react";
-import { BsFillPlusSquareFill } from "react-icons/bs";
 import HelmetHeader from "@/components/HelmetHeader";
 import { Header } from "@/components/InfoBanner/Header";
 import { Card } from "@/components/InfoBanner/Banner";
-
 import UnderReviewLayout from "@/components/Dashboard/Home/UnderReviewLayout";
 import ApprovedDashboardLayout from "@/components/Dashboard/Home/ApprovedDashboardLayout";
 import StoreHeader from "@/components/Dashboard/Home/StoreHeader";
 import InfoDashboardLayout from "@/components/Dashboard/Home/InfoDashboard";
+import { useMe, useStore } from "@/api/queries";
 
-type DashboardState = "underReview" | "approved" | "info";
+/** A store approved within this window still gets the "you're live" view. */
+const JUST_APPROVED_MS = 24 * 60 * 60 * 1000;
 
 export default function DashboardHeroSection() {
-  const rating = 4.5;
-  const [dashboardState, setDashboardState] = useState<DashboardState>("info");
+  // The route guard has already loaded both before this page renders.
+  const { data: user } = useMe();
+  const { data: store } = useStore();
+  if (!user || !store) return null;
 
-  const handleApproveStore = () => setDashboardState("approved");
   // Resource articles arrive with the help centre in Phase 3.
   const handleResourceClick = (_title: string) => {};
   const today = new Date().toLocaleDateString("en-GB", {
@@ -23,38 +23,40 @@ export default function DashboardHeroSection() {
     month: "long",
     year: "numeric",
   });
+  const isUnderReview = store.status === "under_review";
+  const justApproved =
+    store.status === "approved" &&
+    store.approvedAt !== null &&
+    Date.now() - Date.parse(store.approvedAt) < JUST_APPROVED_MS;
 
   return (
     <>
       <HelmetHeader title="Dashboard" description="Your store at a glance" />
       <section className="md:bg-brand-white-300">
         <Header
-          title="Welcome back, Zainab!"
+          title={
+            isUnderReview
+              ? `Welcome, ${user.firstName}`
+              : `Welcome back, ${user.firstName}`
+          }
           subtitle={today}
           variant="default"
-          showAnalytics={true}
-          primaryButton={{
-            text: "Add Products",
-            icon: <BsFillPlusSquareFill size={17} />,
-          }}
+          showAnalytics={!isUnderReview}
         />
 
-        <main className="px-4 pb-6 md:p-6 space-y-4">
+        <main className="space-y-4 px-4 pb-6 md:p-6">
           <Card>
-            <StoreHeader rating={rating} />
+            <StoreHeader store={store} />
 
-            {dashboardState === "underReview" && (
-              <UnderReviewLayout
-                handleApprove={handleApproveStore}
-                onResourceClick={handleResourceClick}
-              />
+            {isUnderReview && (
+              <UnderReviewLayout onResourceClick={handleResourceClick} />
             )}
-
-            {dashboardState === "approved" && (
+            {justApproved && (
               <ApprovedDashboardLayout onResourceClick={handleResourceClick} />
             )}
-
-            {dashboardState === "info" && <InfoDashboardLayout />}
+            {store.status === "approved" && !justApproved && (
+              <InfoDashboardLayout />
+            )}
           </Card>
         </main>
       </section>

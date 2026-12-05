@@ -10,13 +10,26 @@ import {
   type MenuItem,
   type SubMenuItem,
 } from "@/components/data/dashboard";
-import { Image } from "@heroui/react";
+import {
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Image,
+} from "@heroui/react";
+import { useLogout, useMe, useStore } from "@/api/queries";
+import { AuthRoutes } from "@/types/routes";
 import MobileTabNavigation from "./MobileTabNavigation";
 
 export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedMenus, setExpandedMenus] = useState<ExpandedMenus>({});
+  const { data: user } = useMe();
+  const { data: store } = useStore();
+  const logout = useLogout();
+  const onLogout = () =>
+    logout.mutate(undefined, { onSettled: () => navigate(AuthRoutes.home) });
 
   const toggleMenu = (menu: string): void => {
     setExpandedMenus((prev) => ({
@@ -153,26 +166,44 @@ export default function DashboardLayout() {
           })}
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-gray-200">
-          <div className="flex items-center justify-between px-3 py-3 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-            <div className="flex items-center">
-              <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden mr-3">
-                <Image
-                  height={36}
-                  src={Logo}
-                  alt="logo"
-                  className="rounded-none"
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-brand-black">
-                  Zainab Idris
+        <div className="mt-auto border-t border-gray-200 pt-4">
+          <Dropdown placement="top-start">
+            <DropdownTrigger>
+              <button
+                type="button"
+                className="flex w-full items-center justify-between rounded-lg px-3 py-3 text-left transition-colors hover:bg-gray-50"
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-black font-semibold text-brand-white-100"
+                  >
+                    {user?.firstName.charAt(0)}
+                  </span>
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium text-brand-black">
+                      {user?.firstName} {user?.lastName}
+                    </span>
+                    <span className="truncate text-xs text-gray-500">
+                      {store?.name || "Your store"}
+                    </span>
+                  </span>
                 </span>
-                <span className="text-xs text-gray-500">Deezeehairs</span>
-              </div>
-            </div>
-            <BsThreeDotsVertical className="w-4 h-4 text-gray-400" />
-          </div>
+                <BsThreeDotsVertical
+                  aria-label="Account menu"
+                  className="size-4 shrink-0 text-gray-400"
+                />
+              </button>
+            </DropdownTrigger>
+            <DropdownMenu aria-label="Account">
+              <DropdownItem key="email" isReadOnly className="opacity-70">
+                {user?.email}
+              </DropdownItem>
+              <DropdownItem key="logout" onPress={onLogout}>
+                Log out
+              </DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
         </div>
       </aside>
 

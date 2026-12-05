@@ -80,7 +80,7 @@ export default function Banner({
           {actions && actions.length > 0 && (
             <div className="mb-4">
               <h4 className="font-medium text-xs md:text-sm mb-2">
-                What You Can Do In The Meantime:
+                While you wait
               </h4>
               <ul className="space-y-2">
                 {actions.map((action, index) => (

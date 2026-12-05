@@ -100,6 +100,37 @@ export const OnboardingSection = z.enum([
 ]);
 export type OnboardingSection = z.infer<typeof OnboardingSection>;
 
+/** The onboarding steps in order, grouped as the seller sees them.
+ *  Individual sellers skip the business group. */
+export const ONBOARDING_GROUPS = {
+  personal: ["personalDetails", "address", "identity"],
+  business: [
+    "businessDetails",
+    "businessContact",
+    "businessAddress",
+    "businessRegistration",
+  ],
+  store: ["storeInfo", "storeContact", "tax", "payment", "shipping"],
+} as const satisfies Record<string, readonly OnboardingSection[]>;
+
+export type OnboardingGroup = keyof typeof ONBOARDING_GROUPS;
+
+export function onboardingGroupsFor(
+  accountType: AccountType | null,
+): OnboardingGroup[] {
+  return accountType === "individual"
+    ? ["personal", "store"]
+    : ["personal", "business", "store"];
+}
+
+export function requiredSections(
+  accountType: AccountType | null,
+): OnboardingSection[] {
+  return onboardingGroupsFor(accountType).flatMap(
+    (group) => ONBOARDING_GROUPS[group],
+  );
+}
+
 /** Each section's payload is validated by the form schemas on the client;
  *  the API stores it as an opaque record. */
 export const Onboarding = z.object({

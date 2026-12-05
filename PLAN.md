@@ -29,11 +29,16 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] Vitest: 26 tests run the real client against the handlers in Node
 - [x] Auth screens: two layouts merged into one simpler shell with a single photo instead of the carousel; react-slick removed
 
-## Phase 2: Connect the flows
-- [ ] React Query hooks for each resource; real session handling
-- [ ] Protected route: sends a visitor to login, to onboarding or to the dashboard depending on their status
-- [ ] Save onboarding as a draft after each step; bring the file uploads back
-- [ ] Dashboard states (under review / approved) come from the real store status
+## Phase 2: Connect the flows ✓
+- [x] React Query hooks for the session, store and onboarding; one "stage" per visitor (guest, account type, onboarding, dashboard)
+- [x] Route guard: each route group admits one stage and sends everyone else where they belong
+- [x] Auth forms call the API, show server field errors on the right field, and show the demo code on screen (one shared code screen for sign-up, login and reset)
+- [x] Visitors outside Nigeria go to the waitlist; individual sellers are supported and skip the business steps
+- [x] Onboarding rebuilt as one route per section (`/onboarding/:section`), saved after every step and resumable after a reload; real uploads with previews
+- [x] Onboarding forms use real Nigerian data (36 states and the FCT, banks, CAC/TIN/NAFDAC formats); NAFDAC only asked for when it applies
+- [x] Review page summarises every section with edit links, then submits; the dashboard follows the real store status and switches to approved without a reload
+- [x] The mock database writes before it responds, so a save survives closing the tab
+- [x] Tests: 34 (API contract, onboarding order, durability, form rules)
 
 ## Phase 3: Dashboard pages
 - [ ] Products: list, add/edit with images, categories, stock levels and low-stock alerts

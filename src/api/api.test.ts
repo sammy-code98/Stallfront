@@ -10,6 +10,7 @@ import {
   Payout,
   Product,
   ORDER_TRANSITIONS,
+  requiredSections,
   type OnboardingSection,
 } from "./contracts";
 import {
@@ -21,7 +22,7 @@ import {
   productsApi,
   storeApi,
 } from "./endpoints";
-import { db } from "@/mocks/db";
+import { db, initDb, memoryPersistence } from "@/mocks/db";
 import { APPROVAL_DELAY_MS } from "@/mocks/http";
 import { DEMO_EMAIL, DEMO_PASSWORD, seedDatabase } from "@/mocks/seed";
 
@@ -186,6 +187,20 @@ describe("onboarding", () => {
     "shipping",
   ];
 
+  it("asks individuals for fewer steps than businesses", () => {
+    expect(requiredSections("individual")).toEqual(individualSections);
+    expect(requiredSections("business")).toEqual([
+      "personalDetails",
+      "address",
+      "identity",
+      "businessDetails",
+      "businessContact",
+      "businessAddress",
+      "businessRegistration",
+      ...individualSections.slice(3),
+    ]);
+  });
+
   it("starts with a draft store that can't sell yet", async () => {
     await signUpNewSeller();
     expect((await storeApi.get()).status).toBe("draft");
@@ -224,6 +239,44 @@ describe("onboarding", () => {
     vi.setSystemTime(Date.now() + APPROVAL_DELAY_MS + 1_000);
     expect((await storeApi.get()).status).toBe("approved");
     expect((await productsApi.list()).items).toEqual([]);
+  });
+
+  it("makes businesses finish the business steps too", async () => {
+    await signUpNewSeller();
+    await authApi.setAccountType("business");
+    for (const section of individualSections) {
+      await storeApi.saveSection(section, { saved: true });
+    }
+    const err = await rejection(storeApi.submitOnboarding());
+    expect(err.code).toBe("onboarding_incomplete");
+    expect(Object.keys(err.fieldErrors ?? {})).toContain("businessDetails");
+  });
+
+  it("uses the uploaded store logo", async () => {
+    await signUpNewSeller();
+    const logo = await storeApi.upload(
+      new File([new Uint8Array([1, 2, 3])], "logo.png", { type: "image/png" }),
+    );
+    await storeApi.saveSection("storeInfo", {
+      storeName: "Ada's Pantry",
+      storeDesc: "Spices",
+      storeCat: "Food & Drink",
+      logo,
+    });
+    expect((await storeApi.get()).logoUrl).toBe(logo.url);
+  });
+
+  it("saves a step durably before answering", async () => {
+    // A seller who closes the tab right after "Save" must keep their work.
+    const disk = memoryPersistence();
+    await initDb(disk);
+    await signUpNewSeller();
+    await storeApi.saveSection("address", { city: "Surulere" });
+    const onDisk = await disk.load();
+    const user = onDisk?.users.find((u) => u.email === "ada@example.com");
+    expect(onDisk?.onboarding[user!.id].sections.address).toEqual({
+      city: "Surulere",
+    });
   });
 
   it("stores uploads and serves them back", async () => {

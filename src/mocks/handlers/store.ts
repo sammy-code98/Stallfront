@@ -1,6 +1,6 @@
 import { HttpResponse, http } from "msw";
 import { z } from "zod";
-import { OnboardingSection } from "@/api/contracts";
+import { OnboardingSection, requiredSections } from "@/api/contracts";
 import { db } from "../db";
 import {
   api,
@@ -11,32 +11,6 @@ import {
   requireUser,
   route,
 } from "../http";
-
-const PERSONAL: OnboardingSection[] = [
-  "personalDetails",
-  "address",
-  "identity",
-];
-const BUSINESS: OnboardingSection[] = [
-  "businessDetails",
-  "businessContact",
-  "businessAddress",
-  "businessRegistration",
-];
-const STORE: OnboardingSection[] = [
-  "storeInfo",
-  "storeContact",
-  "tax",
-  "payment",
-  "shipping",
-];
-
-/** Individuals skip the business sections. */
-export function requiredSections(accountType: string | null) {
-  return accountType === "individual"
-    ? [...PERSONAL, ...STORE]
-    : [...PERSONAL, ...BUSINESS, ...STORE];
-}
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const UPLOAD_TYPES = [
@@ -85,7 +59,8 @@ export const storeHandlers = [
         store.name = String(data.storeName ?? "");
         store.description = String(data.storeDesc ?? "");
         store.category = String(data.storeCat ?? "");
-        store.logoUrl = typeof data.logoUrl === "string" ? data.logoUrl : null;
+        const logo = data.logo as { url?: unknown } | null | undefined;
+        store.logoUrl = typeof logo?.url === "string" ? logo.url : null;
       }
       db.commit();
       return HttpResponse.json(record);

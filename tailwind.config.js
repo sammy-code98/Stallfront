@@ -41,6 +41,11 @@ export default {
     },
   },
   darkMode: "class",
-  plugins: [heroui()],
+  plugins: [
+    heroui({
+      // Focus rings use Night Market Ink, per DESIGN.md.
+      themes: { light: { colors: { focus: "#020617" } } },
+    }),
+  ],
 };
 

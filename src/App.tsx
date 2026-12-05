@@ -3,18 +3,16 @@ import { createBrowserRouter } from "react-router";
 import {
   AuthRoutes,
   OtherAuthRoutes,
-  ProfileRoutes,
   dashboardRoutes,
+  onboardingRoutes,
 } from "./types/routes";
-
+import Gate from "./auth/Gate";
 import HomeLayout from "./layouts/Home.layout";
 import AuthLayout from "./layouts/Auth.layout";
-import CompleteProfileLayout from "./layouts/CompleteProfile.layout";
+import DashboardLayout from "./layouts/Dashboard.layout";
+import ErrorPage from "./pages/ErrorPage";
 
 const HomePage = lazy(() => import("./pages/Home"));
-const DashboardHomePage = lazy(
-  () => import("./pages/Dashboard/DashboardHeroSection"),
-);
 const LoginPage = lazy(() => import("./pages/Auth/Login"));
 const TwoFaPage = lazy(() => import("./pages/Auth/Login/TwoFa"));
 const CreateAccountPage = lazy(() => import("./pages/Auth/CreateAccount"));
@@ -28,100 +26,100 @@ const VerifyEmailPassword = lazy(
   () => import("./pages/Auth/ForgotPassword/verifyEmail"),
 );
 const NewPasswordPage = lazy(() => import("./pages/Auth/NewPassword"));
-const PersonalInformation = lazy(
-  () => import("./pages/CompleteProfile/PersonalInfo"),
+const OnboardingLayout = lazy(() => import("./pages/Onboarding/Layout"));
+const OnboardingStart = lazy(() =>
+  import("./pages/Onboarding/StepPage").then((m) => ({
+    default: m.OnboardingStart,
+  })),
 );
-const BusinessInformation = lazy(
-  () => import("./pages/CompleteProfile/BusinessInfo"),
+const OnboardingStepPage = lazy(() => import("./pages/Onboarding/StepPage"));
+const OnboardingReview = lazy(() => import("./pages/Onboarding/Review"));
+const DashboardHomePage = lazy(
+  () => import("./pages/Dashboard/DashboardHeroSection"),
 );
-const StoreInformation = lazy(
-  () => import("./pages/CompleteProfile/StoreInfo"),
-);
-const Review = lazy(() => import("./pages/CompleteProfile/Review"));
-const OnBoard = lazy(() => import("./pages/CompleteProfile/OnBoard"));
 
-import ErrorPage from "./pages/ErrorPage";
-import DashboardLayout from "./layouts/Dashboard.layout";
-
+/**
+ * Each <Gate> admits visitors at one stage of the seller journey (signed
+ * out, choosing an account type, onboarding, or running a store) and
+ * redirects everyone else to where they belong.
+ */
 export const router = createBrowserRouter([
   {
-    element: <HomeLayout />,
     errorElement: <ErrorPage />,
-    children: [{ path: AuthRoutes.home, element: <HomePage /> }],
-  },
-  {
-    element: <AuthLayout />,
     children: [
       {
-        path: AuthRoutes.logIn,
-        element: <LoginPage />,
+        element: <HomeLayout />,
+        children: [{ path: AuthRoutes.home, element: <HomePage /> }],
       },
       {
-        path: AuthRoutes.TwoFA,
-        element: <TwoFaPage />,
+        element: <Gate allow={["guest"]} />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: AuthRoutes.logIn, element: <LoginPage /> },
+              { path: AuthRoutes.TwoFA, element: <TwoFaPage /> },
+              {
+                path: AuthRoutes.createAccount,
+                element: <CreateAccountPage />,
+              },
+              { path: AuthRoutes.verifyOtp, element: <ConfirmEmailPage /> },
+              {
+                path: OtherAuthRoutes.forgotPassword,
+                element: <ForgotPasswordPage />,
+              },
+              {
+                path: OtherAuthRoutes.verifyEmailPassword,
+                element: <VerifyEmailPassword />,
+              },
+              {
+                path: OtherAuthRoutes.newPassword,
+                element: <NewPasswordPage />,
+              },
+            ],
+          },
+        ],
       },
       {
-        path: AuthRoutes.createAccount,
-        element: <CreateAccountPage />,
+        element: <AuthLayout />,
+        children: [
+          { path: OtherAuthRoutes.waitlist, element: <WaitlistPage /> },
+        ],
       },
       {
-        path: AuthRoutes.verifyOtp,
-        element: <ConfirmEmailPage />,
+        element: <Gate allow={["accountType"]} />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: AuthRoutes.accountType, element: <AccountTypePage /> },
+            ],
+          },
+        ],
       },
       {
-        path: AuthRoutes.accountType,
-        element: <AccountTypePage />,
-      },
-
-      {
-        path: OtherAuthRoutes.waitlist,
-        element: <WaitlistPage />,
-      },
-      {
-        path: OtherAuthRoutes.forgotPassword,
-        element: <ForgotPasswordPage />,
-      },
-      {
-        path: OtherAuthRoutes.verifyEmailPassword,
-        element: <VerifyEmailPassword />,
+        element: <Gate allow={["onboarding"]} />,
+        children: [
+          {
+            element: <OnboardingLayout />,
+            children: [
+              { path: onboardingRoutes.start, element: <OnboardingStart /> },
+              { path: onboardingRoutes.review, element: <OnboardingReview /> },
+              { path: "/onboarding/:section", element: <OnboardingStepPage /> },
+            ],
+          },
+        ],
       },
       {
-        path: OtherAuthRoutes.newPassword,
-        element: <NewPasswordPage />,
-      },
-      {
-        path: ProfileRoutes.onboard,
-        element: <OnBoard />,
-      },
-    ],
-  },
-  {
-    element: <CompleteProfileLayout />,
-    children: [
-      {
-        path: ProfileRoutes.personalInfo,
-        element: <PersonalInformation />,
-      },
-      {
-        path: ProfileRoutes.businessInfo,
-        element: <BusinessInformation />,
-      },
-      {
-        path: ProfileRoutes.storeSetup,
-        element: <StoreInformation />,
-      },
-      {
-        path: ProfileRoutes.review,
-        element: <Review />,
-      },
-    ],
-  },
-  {
-    element: <DashboardLayout />,
-    children: [
-      {
-        path: dashboardRoutes.home,
-        element: <DashboardHomePage />,
+        element: <Gate allow={["dashboard"]} />,
+        children: [
+          {
+            element: <DashboardLayout />,
+            children: [
+              { path: dashboardRoutes.home, element: <DashboardHomePage /> },
+            ],
+          },
+        ],
       },
     ],
   },

@@ -150,13 +150,13 @@ export const menuItems: MenuItem[] = [
 
 export const reviewActions = [
   {
-    text: "Double-Check That All Required Documents And Information Are Submitted.",
+    text: "Make sure your documents are clear and match your details.",
   },
   {
-    text: "Explore The Dashboard To Get Familiar With The Platform.",
+    text: "Look around the dashboard to get familiar with it.",
   },
   {
-    text: "Contact Support If You Believe This Is Taking Too Long.",
+    text: "Contact support if this is taking longer than expected.",
     onClick: () => {
       window.location.href = "mailto:support@stallfront.app";
     },

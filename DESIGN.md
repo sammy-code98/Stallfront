@@ -164,7 +164,7 @@ A night-market palette: near-black ink and clean white, with marigold used spari
 - **Title Small** (600, 1.25rem, 1.4, -0.025em): item headings inside a section (steps, list groups).
 - **Body Large** (400, 1.125rem, 1.55): hero supporting copy. Max width about 28rem.
 - **Body** (400, 1rem, 1.5): default text, field values, descriptions. Keep lines to 65–75ch.
-- **Label** (500, 0.875rem, 1.43): field labels, step labels, secondary links. Tabular numerals for counts and money.
+- **Label** (500, 0.875rem, 1.43): step labels, secondary links, small headings inside a form. Tabular numerals for counts and money. (Field labels themselves use Body.)
 - **Caption** (400, 0.75rem, 1.33): footers and legal lines.
 
 ### Named Rules
@@ -202,7 +202,7 @@ Firm and plain: solid fills, 8px corners, semibold labels that name the action.
 - **Small header variant:** 32px tall, 12px padding, used only in page headers.
 
 ### Inputs / Fields
-- **Style:** white field, 2px Field Border, 8px corners, 48px tall, label above the field (outside placement).
+- **Style:** white field, 2px Field Border, 8px corners, 48px tall, label above the field (outside placement) in Body at regular weight. Custom fields (uploads, radio groups, phone) use the same label style.
 - **Focus:** the border darkens to ink; links and custom controls get a 2px Night Market Ink outline with 3px offset.
 - **Error:** Alert Orange border and message under the field, written as what went wrong and how to fix it.
 - **Trailing controls:** password visibility toggles sit inside the field on the right, in muted grey.

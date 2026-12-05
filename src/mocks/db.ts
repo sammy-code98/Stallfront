@@ -86,7 +86,8 @@ export function memoryPersistence(): Persistence {
 
 let state: DbState | null = null;
 let persistence: Persistence = memoryPersistence();
-let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let dirty = false;
+let saving: Promise<void> = Promise.resolve();
 
 export async function initDb(store: Persistence, now = new Date()) {
   persistence = store;
@@ -106,14 +107,24 @@ export const db = {
     return state;
   },
 
-  /** Call after every change. Saves are batched so a burst of edits
-   *  writes once. */
+  /** Call after every change. Nothing is written until `flush`, so a
+   *  request that changes several records saves once. */
   commit() {
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      saveTimer = null;
-      if (state) void persistence.save(state);
-    }, 50);
+    dirty = true;
+  },
+
+  /** Writes pending changes. The request wrapper calls this before every
+   *  response, so a seller who closes the tab straight after saving keeps
+   *  their work, as they would with a real server. */
+  flush(): Promise<void> {
+    if (dirty && state) {
+      dirty = false;
+      const snapshot = state;
+      saving = saving
+        .then(() => persistence.save(snapshot))
+        .catch((err) => console.error("[mock db] save failed", err));
+    }
+    return saving;
   },
 
   putBlob: (id: string, blob: Blob) => persistence.putBlob(id, blob),
