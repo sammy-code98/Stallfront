@@ -13,7 +13,7 @@ import type {
   Upload,
   User,
 } from "@/api/contracts";
-import { seedDatabase } from "./seed";
+import { DEMO_USER_ID, seedDatabase } from "./seed";
 
 export interface UserRecord extends User {
   /** Kept in plain text: this "server" runs in the visitor's own browser. */
@@ -99,6 +99,36 @@ export async function initDb(store: Persistence, now = new Date()) {
 
 export async function resetDb(now = new Date()) {
   state = seedDatabase(now);
+  await persistence.save(state);
+}
+
+/**
+ * Puts the demo seller's records back to a fresh seed. Other sellers,
+ * sign-ins and uploads stay, so the visitor who pressed the button is
+ * still logged in afterwards.
+ */
+export async function resetDemoData(now = new Date()) {
+  const current = db.state;
+  const fresh = seedDatabase(now);
+  const others = <T extends { vendorId: string }>(rows: T[]) =>
+    rows.filter((r) => r.vendorId !== DEMO_USER_ID);
+  const { [DEMO_USER_ID]: _demo, ...otherOnboarding } = current.onboarding;
+  state = {
+    ...current,
+    users: [
+      ...fresh.users,
+      ...current.users.filter((u) => u.id !== DEMO_USER_ID),
+    ],
+    stores: [...fresh.stores, ...others(current.stores)],
+    onboarding: { ...otherOnboarding, ...fresh.onboarding },
+    products: [...fresh.products, ...others(current.products)],
+    orders: [...fresh.orders, ...others(current.orders)],
+    coupons: [...fresh.coupons, ...others(current.coupons)],
+    payouts: [...fresh.payouts, ...others(current.payouts)],
+    codes: current.codes.filter((c) => c.userId !== DEMO_USER_ID),
+    nextOrderNumber: Math.max(fresh.nextOrderNumber, current.nextOrderNumber),
+  };
+  dirty = false;
   await persistence.save(state);
 }
 

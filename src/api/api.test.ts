@@ -17,6 +17,7 @@ import {
   authApi,
   couponsApi,
   dashboardApi,
+  demoApi,
   financeApi,
   ordersApi,
   productsApi,
@@ -554,5 +555,34 @@ describe("settings", () => {
       accountName: "Adire House Ltd",
       accountNumberLast4: "6789",
     });
+  });
+});
+
+describe("demo reset", () => {
+  it("restores the demo store and keeps other sellers and the session", async () => {
+    await signUpNewSeller();
+    await loginAsDemo();
+    const [first] = (await productsApi.list({ pageSize: 1 })).items;
+    await productsApi.update(first.id, { name: "Changed by a visitor" });
+    await storeApi.update({
+      name: "Renamed Store",
+      description: "A description that is long enough to pass.",
+      category: "Fashion",
+      logo: null,
+    });
+
+    await demoApi.reset();
+
+    // Still signed in, with the seeded store and catalogue back.
+    expect((await storeApi.get()).name).toBe("Adire House");
+    expect((await productsApi.get(first.id)).name).toBe(first.name);
+    expect(db.state.users.some((u) => u.email === "ada@example.com")).toBe(
+      true,
+    );
+  });
+
+  it("refuses sellers who aren't the demo account", async () => {
+    await signUpNewSeller();
+    expect((await rejection(demoApi.reset())).status).toBe(403);
   });
 });

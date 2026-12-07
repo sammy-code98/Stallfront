@@ -19,7 +19,7 @@ import { DB_VERSION } from "./db";
 
 export const DEMO_EMAIL = "demo@stallfront.app";
 export const DEMO_PASSWORD = "demo1234";
-const DEMO_USER_ID = "usr_demo";
+export const DEMO_USER_ID = "usr_demo";
 const DEMO_STORE_ID = "str_demo";
 const HISTORY_DAYS = 90;
 const DAY = 86_400_000;

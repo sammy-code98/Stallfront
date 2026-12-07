@@ -5,8 +5,8 @@ import {
   type Order,
   type SalesPoint,
 } from "@/api/contracts";
-import { db, resetDb } from "../db";
-import { api, requireApprovedStore, requireUser, route } from "../http";
+import { db, resetDemoData } from "../db";
+import { api, error, requireApprovedStore, requireUser, route } from "../http";
 import { isLowStock } from "./products";
 
 const DAY = 86_400_000;
@@ -198,8 +198,12 @@ export const insightHandlers = [
 
   http.post(
     api("/demo/reset"),
-    route(async () => {
-      await resetDb();
+    route(async ({ request }) => {
+      const user = requireUser(request);
+      if (!user.isDemo) {
+        throw error(403, "Only the demo store can be reset.");
+      }
+      await resetDemoData();
       return HttpResponse.json({ ok: true });
     }),
   ),

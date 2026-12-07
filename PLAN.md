@@ -50,10 +50,10 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] Messages and Expenses cut; the old placeholder dashboard widgets removed
 - [x] Tests: 49 (new endpoints, money and date formatting, product and coupon form rules)
 
-## Phase 4: Real data and demo account
+## Phase 4: Real data and demo account ✓
 - [x] KPIs, sales chart, top sellers and low-stock list calculated from the data (done in Phase 3: the dashboard home shows what needs doing, sales and lists from the API)
 - [x] "Try the demo" sign-in button (done in Phase 1)
-- [ ] "Reset demo data" button
+- [x] "Reset demo data" button (Settings, demo account only; restores the demo seller's records and keeps other accounts and the current sign-in)
 
 ## Phase 5: Polish and testing
 - [ ] Loading, empty and error states on every page; 404 page; error boundary

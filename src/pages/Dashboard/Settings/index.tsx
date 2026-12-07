@@ -13,10 +13,12 @@ import {
 import {
   useChangePassword,
   useMe,
+  useResetDemo,
   useStore,
   useUpdateProfile,
   useUpdateStore,
 } from "@/api/queries";
+import ConfirmDialog from "@/components/Dashboard/ui/ConfirmDialog";
 import PageHeader from "@/components/Dashboard/ui/PageHeader";
 import Section from "@/components/Dashboard/ui/Section";
 import { button } from "@/components/Dashboard/ui/styles";
@@ -299,10 +301,58 @@ function PasswordForm() {
   );
 }
 
+function DemoReset({ onReset }: { onReset: () => void }) {
+  const resetDemo = useResetDemo();
+  const [confirming, setConfirming] = useState(false);
+
+  const onConfirm = () =>
+    resetDemo.mutate(undefined, {
+      onSuccess: () => {
+        setConfirming(false);
+        onReset();
+        toast.success("The demo store is back to how it started.");
+      },
+      onError: () => {
+        setConfirming(false);
+        toast.error("We couldn't reset the demo. Try again.");
+      },
+    });
+
+  return (
+    <Section
+      id="demo"
+      title="Demo data"
+      description="This is a demo store with sample data. Reset it to undo everything you've changed: products, orders, coupons and these settings."
+    >
+      <Button
+        radius="sm"
+        variant="bordered"
+        className={button.outline}
+        onPress={() => setConfirming(true)}
+      >
+        Reset demo data
+      </Button>
+      <ConfirmDialog
+        isOpen={confirming}
+        title="Reset the demo store?"
+        body="Your changes to products, orders, coupons and settings will be replaced with the original sample data."
+        confirmLabel="Reset demo data"
+        cancelLabel="Keep my changes"
+        isDestructive
+        isLoading={resetDemo.isPending}
+        onConfirm={onConfirm}
+        onClose={() => setConfirming(false)}
+      />
+    </Section>
+  );
+}
+
 export default function SettingsPage() {
   // The route guard has loaded both before this page renders.
   const { data: user } = useMe();
   const { data: store } = useStore();
+  // Bumped after a demo reset so the forms start again from the new data.
+  const [generation, setGeneration] = useState(0);
   if (!user || !store) return null;
 
   return (
@@ -311,9 +361,10 @@ export default function SettingsPage() {
         title="Settings"
         description="Your store's public details and your own account."
       />
-      <StoreForm store={store} />
-      <AccountForm user={user} />
+      <StoreForm key={`store-${generation}`} store={store} />
+      <AccountForm key={`account-${generation}`} user={user} />
       <PasswordForm />
+      {user.isDemo && <DemoReset onReset={() => setGeneration((n) => n + 1)} />}
     </>
   );
 }
