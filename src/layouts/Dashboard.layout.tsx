@@ -1,188 +1,302 @@
-import { useState } from "react";
-import { Outlet, useNavigate, useLocation } from "react-router";
+import { Suspense, useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Drawer, DrawerBody, DrawerContent } from "@heroui/react";
+import { LuLock, LuLogOut, LuMenu, LuX } from "react-icons/lu";
+import type { Store, User } from "@/api/contracts";
+import { useLogout, useMe, useOrderCounts, useStore } from "@/api/queries";
+import { AuthRoutes, dashboardRoutes } from "@/types/routes";
 import Logo from "@/assets/logo.svg";
-import { CiSearch } from "react-icons/ci";
-import { MdKeyboardArrowDown } from "react-icons/md";
-import { BsThreeDotsVertical } from "react-icons/bs";
-import {
-  menuItems,
-  type ExpandedMenus,
-  type MenuItem,
-  type SubMenuItem,
-} from "@/components/data/dashboard";
-import { Image } from "@heroui/react";
-import MobileTabNavigation from "./MobileTabNavigation";
+import { BlockSkeleton } from "@/components/Dashboard/ui/Skeleton";
+import { navItems } from "./dashboardNav";
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-6">
+      <BlockSkeleton className="h-9 w-48" />
+      <BlockSkeleton className="h-64" />
+    </div>
+  );
+}
+
+function StoreAvatar({
+  store,
+  className,
+}: {
+  store: Store;
+  className: string;
+}) {
+  if (store.logoUrl) {
+    return (
+      <img
+        src={store.logoUrl}
+        alt=""
+        className={`${className} shrink-0 rounded-md object-cover`}
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={`${className} flex shrink-0 items-center justify-center rounded-md bg-brand-primary-100 font-semibold text-brand-black`}
+    >
+      {store.name.trim().charAt(0).toUpperCase() || "S"}
+    </span>
+  );
+}
+
+/** The dark navigation panel: the desktop sidebar and the phone menu. */
+function NavPanel({
+  user,
+  store,
+  pendingOrders,
+  onClose,
+}: {
+  user: User;
+  store: Store;
+  pendingOrders: number;
+  onClose?: () => void;
+}) {
+  const navigate = useNavigate();
+  const logout = useLogout();
+  const approved = store.status === "approved";
+
+  return (
+    <div className="flex h-full flex-col bg-brand-black3 text-brand-white-100">
+      <div className="flex items-center justify-between px-5 pb-6 pt-5">
+        <Link
+          to={dashboardRoutes.home}
+          className="flex items-center gap-2 rounded-md"
+        >
+          <img src={Logo} alt="" className="size-7" />
+          <span className="text-lg font-semibold tracking-tight">
+            Stallfront
+          </span>
+        </Link>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close menu"
+            className="-mr-2 rounded-md p-2 text-brand-white-100/80 hover:bg-brand-white-100/10 hover:text-brand-white-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-white-100"
+          >
+            <LuX className="size-5" />
+          </button>
+        )}
+      </div>
+
+      <div className="mx-3 mb-6 flex items-center gap-3 rounded-lg bg-brand-white-100/[0.06] px-3 py-3">
+        <StoreAvatar store={store} className="size-9" />
+        <div className="min-w-0">
+          <p className="truncate font-medium">{store.name || "Your store"}</p>
+          <p className="truncate text-sm text-brand-white-100/60">
+            {user.isDemo
+              ? "Demo store, sample data"
+              : approved
+                ? "Open for orders"
+                : "Under review"}
+          </p>
+        </div>
+      </div>
+
+      <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3">
+        <ul className="space-y-0.5">
+          {navItems.map((item) => {
+            const locked = item.needsApproval && !approved;
+            const badge =
+              item.to === dashboardRoutes.orders && pendingOrders > 0
+                ? pendingOrders
+                : null;
+            return (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand-white-100 ${
+                      isActive
+                        ? "bg-brand-white-100/10 text-brand-white-100"
+                        : "text-brand-white-100/65 hover:bg-brand-white-100/[0.06] hover:text-brand-white-100"
+                    }`
+                  }
+                >
+                  <item.icon aria-hidden className="size-5 shrink-0" />
+                  <span className="flex-1">{item.label}</span>
+                  {locked && (
+                    <LuLock
+                      aria-label="Opens when your store is approved"
+                      className="size-3.5 text-brand-white-100/45"
+                    />
+                  )}
+                  {badge !== null && (
+                    <span
+                      aria-label={`${badge} new`}
+                      className="min-w-6 rounded-md bg-brand-white-100/15 px-1.5 text-center text-sm font-medium tabular-nums text-brand-white-100"
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="border-t border-brand-white-100/10 px-3 py-4">
+        <div className="flex items-center gap-3 px-3">
+          <span
+            aria-hidden
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-white-100/10 font-medium"
+          >
+            {user.firstName.charAt(0)}
+            {user.lastName.charAt(0)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">
+              {user.firstName} {user.lastName}
+            </p>
+            <p className="truncate text-sm text-brand-white-100/60">
+              {user.email}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Log out"
+            title="Log out"
+            disabled={logout.isPending}
+            onClick={() =>
+              logout.mutate(undefined, {
+                onSettled: () => navigate(AuthRoutes.home),
+              })
+            }
+            className="-mr-2 rounded-md p-2 text-brand-white-100/65 transition-colors hover:bg-brand-white-100/10 hover:text-brand-white-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-white-100 disabled:opacity-50"
+          >
+            <LuLogOut className="size-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardLayout() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [expandedMenus, setExpandedMenus] = useState<ExpandedMenus>({});
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The route guard has loaded both before this layout renders.
+  const { data: user } = useMe();
+  const { data: store } = useStore();
+  const approved = store?.status === "approved";
+  const counts = useOrderCounts({ enabled: approved });
 
-  const toggleMenu = (menu: string): void => {
-    setExpandedMenus((prev) => ({
-      ...prev,
-      [menu]: !prev[menu],
-    }));
-  };
+  useEffect(() => setMenuOpen(false), [pathname]);
 
-  const handleNavigation = (href: string): void => {
-    if (href) {
-      navigate(href);
-    }
-  };
-
-  const handleMenuClick = (item: MenuItem): void => {
-    if (item.expandable) {
-      toggleMenu(item.label);
-    } else if (item.href) {
-      handleNavigation(item.href);
-    }
-  };
-
-  const handleSubMenuClick = (subItem: SubMenuItem): void => {
-    handleNavigation(subItem.href);
-  };
-
-  // Check if a menu item is active
-  const isMenuItemActive = (item: MenuItem): boolean => {
-    if (item.href && location.pathname === item.href) {
-      return true;
-    }
-
-    // Check if any sub-item is active
-    if (item.subItems) {
-      return item.subItems.some(
-        (subItem) => location.pathname === subItem.href,
-      );
-    }
-
-    return false;
-  };
-
-  // Check if a sub-menu item is active
-  const isSubMenuItemActive = (subItem: SubMenuItem): boolean => {
-    return location.pathname === subItem.href;
-  };
-
-  // Check if menu item should have black text by default
-  const shouldHaveBlackText = (label: string): boolean => {
-    return label === "Messages" || label === "Account";
+  if (!user || !store) return null;
+  const panelProps = {
+    user,
+    store,
+    pendingOrders: counts.data?.pending ?? 0,
   };
 
   return (
-    <div className="flex h-screen bg-brand-white-100">
-      <aside className="hidden md:flex w-64 lg:w-72 bg-white shadow-sm border-r space-y-7 py-6 border-gray-200 flex-col p-4">
-        <div className="flex items-center gap-2">
-          <Image height={36} src={Logo} alt="logo" className="rounded-none" />
-          <h3 className="text-xl text-brand-black font-bold">Stallfront</h3>
-        </div>
-
-        <div className="">
-          <div className="relative">
-            <CiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-brand-black w-5 h-5" />
-            <input
-              type="text"
-              placeholder="Search..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary-400 placeholder:text-brand-text-primary focus:border-transparent"
-            />
-          </div>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto">
-          {menuItems.map((item) => {
-            const isActive = isMenuItemActive(item);
-            const hasBlackTextDefault = shouldHaveBlackText(item.label);
-
-            return (
-              <div key={item.label} className="mb-5">
-                <div
-                  className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors  ${
-                    isActive
-                      ? "bg-brand-grey-state text-brand-black"
-                      : hasBlackTextDefault
-                        ? "hover:bg-gray-50 text-brand-black"
-                        : "hover:bg-gray-50 text-[#333333]/50"
-                  }`}
-                  onClick={() => handleMenuClick(item)}
-                >
-                  <div className="flex items-center">
-                    <item.icon className="w-5 h-5 mr-3" />
-                    <span className="text-base font-light">{item.label}</span>
-                  </div>
-                  <div className="flex items-center">
-                    {item.badge && (
-                      <span className="text-brand-text-primary bg-brand-grey-state border:brand-text-primary  border-2 text-xs rounded-full px-3 py-0.5 mr-2">
-                        {item.badge}
-                      </span>
-                    )}
-                    {item.expandable && (
-                      <MdKeyboardArrowDown
-                        className={`w-4 h-4 transition-transform ${
-                          expandedMenus[item.label] ? "rotate-180" : ""
-                        }`}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {item.expandable &&
-                  expandedMenus[item.label] &&
-                  item.subItems && (
-                    <div className="ml-8 mt-1 space-y-1">
-                      {item.subItems.map((subItem) => {
-                        const isSubActive = isSubMenuItemActive(subItem);
-
-                        return (
-                          <div
-                            key={subItem.label}
-                            className={`px-3 py-2 text-sm cursor-pointer rounded-lg transition-colors ${
-                              isSubActive
-                                ? "text-brand-black bg-brand-grey-state"
-                                : "text-[#333333]/50 hover:text-gray-700 hover:bg-gray-50"
-                            }`}
-                            onClick={() => handleSubMenuClick(subItem)}
-                          >
-                            {subItem.label}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-              </div>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto pt-4 border-t border-gray-200">
-          <div className="flex items-center justify-between px-3 py-3 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors">
-            <div className="flex items-center">
-              <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden mr-3">
-                <Image
-                  height={36}
-                  src={Logo}
-                  alt="logo"
-                  className="rounded-none"
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-brand-black">
-                  Zainab Idris
-                </span>
-                <span className="text-xs text-gray-500">Deezeehairs</span>
-              </div>
-            </div>
-            <BsThreeDotsVertical className="w-4 h-4 text-gray-400" />
-          </div>
+    <div className="min-h-dvh bg-brand-white-100 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      {/* Lets keyboard users jump past the navigation on every page. */}
+      <a
+        href="#content"
+        className="fixed left-3 top-3 z-50 -translate-y-20 rounded-md bg-brand-white-100 px-4 py-2 font-semibold text-brand-black shadow-lg ring-2 ring-brand-black focus:translate-y-0 motion-safe:transition-transform"
+      >
+        Skip to content
+      </a>
+      <aside className="hidden bg-brand-black3 lg:block">
+        <div className="sticky top-0 h-dvh">
+          <NavPanel {...panelProps} />
         </div>
       </aside>
 
-      <main className="flex-1 overflow-auto pb-20 md:pb-0">
-        <Outlet />
-      </main>
+      <div className="min-w-0">
+        {/* Phones and tablets: a slim bar with the menu. */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-brand-white-200 bg-brand-white-100/95 px-5 py-3 backdrop-blur lg:hidden">
+          <Link
+            to={dashboardRoutes.home}
+            className="flex min-w-0 items-center gap-2.5 rounded-md"
+          >
+            <StoreAvatar store={store} className="size-8" />
+            <span className="truncate font-semibold tracking-tight text-brand-black">
+              {store.name || "Stallfront"}
+            </span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            className="-mr-2 rounded-md p-2 text-brand-black hover:bg-brand-white-300"
+          >
+            <LuMenu className="size-6" />
+          </button>
+        </header>
 
-      <div className="md:hidden">
-        <MobileTabNavigation />
+        <main
+          id="content"
+          tabIndex={-1}
+          className="mx-auto outline-none w-full max-w-6xl px-5 pb-28 pt-6 sm:px-8 md:pb-16 lg:px-10 lg:pt-10"
+        >
+          {/* Page code loads on first visit; the shell stays while it does. */}
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </main>
       </div>
+
+      {/* Phones: the four places a seller goes most. */}
+      <nav
+        aria-label="Shortcuts"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-brand-white-200 bg-brand-white-100 pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <ul className="grid grid-cols-4">
+          {navItems
+            .filter((item) => item.tab)
+            .map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  className={({ isActive }) =>
+                    `relative flex flex-col items-center gap-1 py-2.5 text-xs font-medium ${
+                      isActive ? "text-brand-black" : "text-brand-grey"
+                    }`
+                  }
+                >
+                  <item.icon aria-hidden className="size-6" />
+                  {item.label}
+                  {item.to === dashboardRoutes.orders &&
+                    panelProps.pendingOrders > 0 && (
+                      <span className="absolute left-1/2 top-1.5 ml-2 size-2 rounded-full bg-brand-red">
+                        <span className="sr-only">
+                          {panelProps.pendingOrders} new orders
+                        </span>
+                      </span>
+                    )}
+                </NavLink>
+              </li>
+            ))}
+        </ul>
+      </nav>
+
+      <Drawer
+        isOpen={menuOpen}
+        onOpenChange={setMenuOpen}
+        placement="left"
+        size="xs"
+        hideCloseButton
+        radius="none"
+        classNames={{ backdrop: "bg-brand-black3/50" }}
+      >
+        <DrawerContent className="bg-brand-black3">
+          {(onClose) => (
+            <DrawerBody className="p-0">
+              <NavPanel {...panelProps} onClose={onClose} />
+            </DrawerBody>
+          )}
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }

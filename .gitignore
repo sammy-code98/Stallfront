@@ -25,3 +25,7 @@ dist-ssr
 .env
 
 .PLAN.md
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

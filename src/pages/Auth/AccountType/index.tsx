@@ -1,106 +1,109 @@
-import { Button, Image, useDisclosure } from "@heroui/react";
-import { FaArrowRightLong } from "react-icons/fa6";
-import AccountTypeImg from "@/assets/auth/accountType.svg";
-import { BiStoreAlt } from "react-icons/bi";
-import { IoIosArrowForward } from "react-icons/io";
-import { PiUserFocusLight } from "react-icons/pi";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Button } from "@heroui/react";
 import { useNavigate } from "react-router";
-import { ProfileRoutes } from "@/types/routes";
-import IndividualAccountModal from "@/components/Modals/IndividualAccountModal";
+import { BiStoreAlt } from "react-icons/bi";
+import { PiUserFocusLight } from "react-icons/pi";
+import type { AccountType } from "@/api/contracts";
+import { useSetAccountType } from "@/api/queries";
+import { onboardingRoutes } from "@/types/routes";
+import FormAlert from "@/components/FormAlert";
+import { errorMessage } from "@/utils/errors";
+
+const options: {
+  value: AccountType;
+  label: string;
+  body: string;
+  Icon: typeof BiStoreAlt;
+}[] = [
+  {
+    value: "business",
+    label: "Registered business",
+    body: "You have a CAC registration. We'll ask for your business details and documents.",
+    Icon: BiStoreAlt,
+  },
+  {
+    value: "individual",
+    label: "Individual seller",
+    body: "You sell under your own name. You'll skip the business steps.",
+    Icon: PiUserFocusLight,
+  },
+];
 
 export default function AccountTypePage() {
-  const [selectedItem, setSelectedItem] = useState<string | null>(null);
-  const { isOpen, onOpen, onOpenChange, onClose } = useDisclosure();
   const navigate = useNavigate();
+  const setAccountType = useSetAccountType();
+  const [selected, setSelected] = useState<AccountType | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleItemSelect = (item: string) => {
-    setSelectedItem((prev) => (prev === item ? null : item));
-  };
-
-  const items = [
-    {
-      id: "registered-business",
-      icon: <BiStoreAlt className="text-xl text-brand-grey" />,
-      label: "Registered business",
-    },
-    {
-      id: "individual",
-      icon: <PiUserFocusLight className="text-xl text-brand-grey" />,
-      label: "Individual registration",
-    },
-  ];
-
-  const onSubmit = () => {
-    if (selectedItem === "registered-business") {
-      navigate(ProfileRoutes.personalInfo);
-    } else {
-      onOpen();
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!selected) {
+      setError("Choose how you sell to continue.");
+      return;
     }
+    setError(null);
+    setAccountType.mutate(selected, {
+      onSuccess: () => navigate(onboardingRoutes.start, { replace: true }),
+      onError: (err) => setError(errorMessage(err)),
+    });
   };
+
   return (
-    <>
-      <div className="space-y-6">
-        <div>
-          <Image
-            src={AccountTypeImg}
-            alt="AccountTypeImg"
-            className="rounded-none"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
-            Choose your account type
-          </h1>
-          <p className="text-base text-brand-grey">
-            Next, complete your business setup to list your products and start
-            reaching buyers worldwide.
-          </p>
-        </div>
-
-        <div className="py-4 space-y-4">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className={`p-4 border rounded-lg flex justify-between items-center cursor-pointer ${
-                selectedItem === item.id
-                  ? "border-brand-primary-100 bg-brand-primary-300"
-                  : "border-brand-blue bg-brand-white-100"
-              }`}
-              onClick={() => handleItemSelect(item.id)}
-            >
-              <div className="flex items-center space-x-2">
-                {item.icon}
-                <p
-                  className={`text-base  font-semibold ${selectedItem === item.id ? "text-brand-black" : "text-brand-grey/40"}`}
-                >
-                  {item.label}
-                </p>
-              </div>
-              <IoIosArrowForward />
-            </div>
-          ))}
-        </div>
-        <div className="w-full py-4">
-          <Button
-            type="submit"
-            variant="solid"
-            size="lg"
-            className="bg-brand-black text-brand-white-100 font-semibold w-full"
-            radius="sm"
-            endContent={<FaArrowRightLong />}
-            onPress={onSubmit}
-          >
-            Complete Profile
-          </Button>
-        </div>
+    <form className="w-full space-y-6" onSubmit={onSubmit} noValidate>
+      <div className="space-y-2">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight text-brand-black">
+          How do you sell?
+        </h1>
+        <p className="text-pretty text-brand-grey">
+          This decides which details we ask for when you set up your store.
+        </p>
       </div>
-      <IndividualAccountModal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        onClose={onClose}
-      />
-    </>
+
+      <FormAlert message={error} />
+
+      <fieldset className="space-y-3">
+        <legend className="sr-only">Account type</legend>
+        {options.map(({ value, label, body, Icon }) => (
+          <label
+            key={value}
+            className="flex cursor-pointer items-start gap-4 rounded-lg border-2 border-[#E4E4E7] p-4 transition-colors hover:border-brand-black/40 has-[:checked]:border-brand-black has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-black has-[:focus-visible]:ring-offset-2"
+          >
+            <Icon
+              aria-hidden
+              className="mt-0.5 shrink-0 text-2xl text-brand-grey"
+            />
+            <span className="flex-1">
+              <span className="block font-semibold text-brand-black">
+                {label}
+              </span>
+              <span className="mt-1 block text-pretty text-sm text-brand-grey">
+                {body}
+              </span>
+            </span>
+            <input
+              type="radio"
+              name="accountType"
+              value={value}
+              checked={selected === value}
+              onChange={() => {
+                setSelected(value);
+                setError(null);
+              }}
+              className="mt-1 size-4 shrink-0 accent-brand-black focus-visible:outline-none"
+            />
+          </label>
+        ))}
+      </fieldset>
+
+      <Button
+        type="submit"
+        size="lg"
+        radius="sm"
+        className="w-full bg-brand-black font-semibold text-brand-white-100"
+        isLoading={setAccountType.isPending}
+      >
+        Continue
+      </Button>
+    </form>
   );
 }

@@ -1,149 +1,104 @@
 import { useState } from "react";
-import newPasswordImg from "@/assets/auth/newPassword.svg";
-import { Button, Checkbox, Form, Image, Input } from "@heroui/react";
-import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
+import { Button, Form } from "@heroui/react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useAtom, useSetAtom } from "jotai";
+import { Navigate, useNavigate } from "react-router";
+import { toast } from "react-toastify";
+import { authApi } from "@/api/endpoints";
 import { SetNewPasswordSchema } from "@/schema/auth.schema";
-import { useNavigate } from "react-router";
-import { AuthRoutes } from "@/types/routes";
+import { lastEmailAtom, passwordResetAtom } from "@/store/auth.atom";
+import { AuthRoutes, OtherAuthRoutes } from "@/types/routes";
+import { PasswordField, PasswordRules } from "@/components/PasswordField";
+import FormAlert from "@/components/FormAlert";
+import { applyApiError } from "@/utils/errors";
 
 export default function NewPasswordPage() {
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const toggleVisibility = () => setIsVisible(!isVisible);
   const navigate = useNavigate();
+  const [pending, setPending] = useAtom(passwordResetAtom);
+  const setLastEmail = useSetAtom(lastEmailAtom);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
     control,
+    formState: { errors, isSubmitting },
   } = useForm<SetNewPasswordSchema>({
     resolver: zodResolver(SetNewPasswordSchema),
-    defaultValues: {
-      newPassword: "",
-      confirmPassword: "",
-    },
+    defaultValues: { newPassword: "", confirmPassword: "" },
   });
+  const password = useWatch({ control, name: "newPassword" });
+  const [isDone, setDone] = useState(false);
 
-  const password = useWatch({ control, name: "newPassword", defaultValue: "" });
-  const hasMinChars = password.length >= 8;
-  const hasSpecialChar = /[!@#$%^&*]/.test(password);
+  if (isDone) return null;
+  if (!pending?.resetToken) {
+    return <Navigate to={OtherAuthRoutes.forgotPassword} replace />;
+  }
+  const { resetToken, email } = pending;
 
-  const onSubmit = (_data: SetNewPasswordSchema) => {
-    navigate(AuthRoutes.logIn);
+  const onSubmit = async (data: SetNewPasswordSchema) => {
+    setFormError(null);
+    try {
+      await authApi.resetPassword({ resetToken, password: data.newPassword });
+      setLastEmail(email);
+      setDone(true);
+      setPending(null);
+      toast.success("Password changed. Log in with your new password.");
+      navigate(AuthRoutes.logIn, { replace: true });
+    } catch (err) {
+      const message = applyApiError(err, setError, []);
+      setFormError(message);
+    }
   };
-  return (
-    <div className="space-y-6 w-full md:w-1/2">
-      <div>
-        <Image
-          src={newPasswordImg}
-          alt="newPasswordImg"
-          className="rounded-none"
-        />
-      </div>
 
+  return (
+    <div className="w-full space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
+        <h1 className="text-balance text-3xl font-semibold tracking-tight text-brand-black">
           Set a new password
         </h1>
-        <p className="text-base text-brand-grey">Change your password below.</p>
+        <p className="text-pretty text-brand-grey">
+          For <span className="font-medium text-brand-black">{email}</span>.
+          You'll be signed out everywhere else.
+        </p>
       </div>
 
-      <Form className="py-4 space-y-2 w-full" onSubmit={handleSubmit(onSubmit)}>
-        <div className="pb-2 w-full">
-          <Input
-            endContent={
-              <button
-                aria-label="toggle password visibility"
-                className="focus:outline-none"
-                type="button"
-                onClick={toggleVisibility}
-              >
-                {isVisible ? (
-                  <IoEyeOffOutline className="text-2xl text-default-400 pointer-events-none" />
-                ) : (
-                  <IoEyeOutline className="text-2xl text-default-400 pointer-events-none" />
-                )}
-              </button>
-            }
-            label="New Password"
-            placeholder="Set password"
-            type={isVisible ? "text" : "password"}
-            variant="bordered"
-            size="lg"
-            labelPlacement="outside"
-            radius="sm"
+      <Form
+        className="gap-5"
+        validationBehavior="aria"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <FormAlert message={formError} />
+        <div className="w-full space-y-3">
+          <PasswordField
+            label="New password"
+            autoComplete="new-password"
+            placeholder="Create a password"
             {...register("newPassword")}
-            isInvalid={!!errors?.newPassword?.message}
-            errorMessage={errors?.newPassword?.message}
+            isInvalid={Boolean(errors.newPassword)}
+            errorMessage={errors.newPassword?.message}
           />
+          <PasswordRules value={password} />
         </div>
-
-        <div className="pb-2 w-full">
-          <Input
-            endContent={
-              <button
-                aria-label="toggle password visibility"
-                className="focus:outline-none"
-                type="button"
-                onClick={toggleVisibility}
-              >
-                {isVisible ? (
-                  <IoEyeOffOutline className="text-2xl text-default-400 pointer-events-none" />
-                ) : (
-                  <IoEyeOutline className="text-2xl text-default-400 pointer-events-none" />
-                )}
-              </button>
-            }
-            label="Confirm new password"
-            placeholder="Set password"
-            type={isVisible ? "text" : "password"}
-            variant="bordered"
-            size="lg"
-            labelPlacement="outside"
-            radius="sm"
-            {...register("confirmPassword")}
-            isInvalid={!!errors?.confirmPassword?.message}
-            errorMessage={errors?.confirmPassword?.message}
-          />
-        </div>
-
-        <div className="pt-4 space-y-1 flex flex-col">
-          <Checkbox
-            radius="full"
-            size="sm"
-            color="success"
-            isSelected={hasMinChars}
-          >
-            <span className="text-sm text-brand-grey">
-              Minimum of 8 characters
-            </span>
-          </Checkbox>
-
-          <Checkbox
-            radius="full"
-            size="sm"
-            color="success"
-            isSelected={hasSpecialChar}
-          >
-            <span className="text-sm text-brand-grey">
-              A mix of letters, numbers and symbols (!@#$%^&*)
-            </span>
-          </Checkbox>
-        </div>
-
-        <div className="py-2 w-full">
-          <Button
-            type="submit"
-            variant="solid"
-            size="lg"
-            className="bg-brand-black text-brand-white-100 font-semibold w-full"
-            radius="sm"
-          >
-            Change Password
-          </Button>
-        </div>
+        <PasswordField
+          label="Confirm new password"
+          autoComplete="new-password"
+          placeholder="Type it again"
+          {...register("confirmPassword")}
+          isInvalid={Boolean(errors.confirmPassword)}
+          errorMessage={errors.confirmPassword?.message}
+        />
+        <Button
+          type="submit"
+          size="lg"
+          radius="sm"
+          className="w-full bg-brand-black font-semibold text-brand-white-100"
+          isLoading={isSubmitting}
+        >
+          Change password
+        </Button>
       </Form>
     </div>
   );

@@ -13,24 +13,25 @@ export const OtherAuthRoutes = {
   newPassword: "/auth/set-new-password",
 };
 
-export const ProfileRoutes = {
-  personalInfo: "/profile/personal-information",
-  businessInfo: "/profile/business-information",
-  storeSetup: "/profile/store-setup",
-  review: "/profile/review",
-  onboard: "/profile/onboard",
+/** One route per onboarding section, e.g. /onboarding/storeInfo. */
+export const onboardingRoutes = {
+  start: "/onboarding",
+  review: "/onboarding/review",
+  section: (section: string) => `/onboarding/${section}`,
 };
 
 export const dashboardRoutes = {
   home: "/dashboard/home",
-  products: "/dashboard/products",
-  addProduct: "/dashboard/products/add",
   orders: "/dashboard/orders",
+  order: (id: string) => `/dashboard/orders/${id}`,
+  products: "/dashboard/products",
+  newProduct: "/dashboard/products/new",
+  product: (id: string) => `/dashboard/products/${id}`,
+  promotions: "/dashboard/promotions",
+  payouts: "/dashboard/payouts",
+  settings: "/dashboard/settings",
 };
 
 export type AuthRoutes = (typeof AuthRoutes)[keyof typeof AuthRoutes];
 export type OtherAuthRoutes =
   (typeof OtherAuthRoutes)[keyof typeof OtherAuthRoutes];
-export type ProfileRoutes = (typeof ProfileRoutes)[keyof typeof ProfileRoutes];
-export type DashboardRoutes =
-  (typeof dashboardRoutes)[keyof typeof dashboardRoutes];

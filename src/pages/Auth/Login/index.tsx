@@ -1,122 +1,126 @@
 import { useState } from "react";
 import { Button, Form, Input } from "@heroui/react";
-import { IoEyeOffOutline, IoEyeOutline } from "react-icons/io5";
 import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useAtom, useSetAtom } from "jotai";
+import { authApi } from "@/api/endpoints";
+import { useDemoLogin } from "@/auth/useDemoLogin";
 import { AuthRoutes, OtherAuthRoutes } from "@/types/routes";
 import { LoginSchema } from "@/schema/auth.schema";
-import { loginEmailAtom } from "@/store/auth.atom";
-import { useAtom } from "jotai";
+import { lastEmailAtom, loginChallengeAtom } from "@/store/auth.atom";
+import { PasswordField } from "@/components/PasswordField";
+import FormAlert from "@/components/FormAlert";
+import { applyApiError } from "@/utils/errors";
 
 export default function LoginPage() {
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-  const toggleVisibility = () => setIsVisible(!isVisible);
-  const [email, setEmail] = useAtom(loginEmailAtom);
   const navigate = useNavigate();
+  const demo = useDemoLogin();
+  const [lastEmail, setLastEmail] = useAtom(lastEmailAtom);
+  const setChallenge = useSetAtom(loginChallengeAtom);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<LoginSchema>({
     resolver: zodResolver(LoginSchema),
-    defaultValues: {
-      email,
-      password: "",
-    },
+    defaultValues: { email: lastEmail, password: "" },
   });
 
-  const onSubmit = (data: LoginSchema) => {
-    setEmail(data.email);
-    navigate(AuthRoutes.TwoFA);
+  const onSubmit = async (data: LoginSchema) => {
+    setFormError(null);
+    try {
+      const challenge = await authApi.login(data);
+      setLastEmail(challenge.email);
+      setChallenge(challenge);
+      navigate(AuthRoutes.TwoFA);
+    } catch (err) {
+      setFormError(applyApiError(err, setError, ["email", "password"]));
+    }
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-semibold text-brand-black">
-          Login to your account
+        <h1 className="text-balance text-3xl font-semibold tracking-tight text-brand-black">
+          Log in to your account
         </h1>
-        <p className="text-base text-brand-grey">
-          Enter your information to get started
+        <p className="text-brand-grey">
+          Welcome back. Enter your details to continue.
         </p>
       </div>
 
-      <Form className="py-6" onSubmit={handleSubmit(onSubmit)}>
-        <div className="pb-2 w-full">
-          <Input
-            label="Email"
-            type="email"
-            placeholder="you@email.com"
-            labelPlacement="outside"
-            size="lg"
-            variant="bordered"
-            radius="sm"
-            {...register("email")}
-            isInvalid={!!errors?.email?.message}
-            errorMessage={errors?.email?.message}
-          />
-        </div>
-
-        <div className="pb-2 w-full">
-          <Input
-            endContent={
-              <button
-                aria-label="toggle password visibility"
-                className="focus:outline-none"
-                type="button"
-                onClick={toggleVisibility}
-              >
-                {isVisible ? (
-                  <IoEyeOffOutline className="text-2xl text-default-400 pointer-events-none" />
-                ) : (
-                  <IoEyeOutline className="text-2xl text-default-400 pointer-events-none" />
-                )}
-              </button>
-            }
+      <Form
+        className="gap-5"
+        validationBehavior="aria"
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <FormAlert message={formError} />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          labelPlacement="outside"
+          size="lg"
+          variant="bordered"
+          radius="sm"
+          {...register("email")}
+          isInvalid={Boolean(errors.email)}
+          errorMessage={errors.email?.message}
+        />
+        <div className="w-full space-y-2">
+          <PasswordField
             label="Password"
-            placeholder="Enter password"
-            type={isVisible ? "text" : "password"}
-            variant="bordered"
-            size="lg"
-            labelPlacement="outside"
-            radius="sm"
+            autoComplete="current-password"
+            placeholder="Your password"
             {...register("password")}
-            isInvalid={!!errors?.password?.message}
-            errorMessage={errors?.password?.message}
+            isInvalid={Boolean(errors.password)}
+            errorMessage={errors.password?.message}
           />
+          <div className="flex justify-end">
+            <Link
+              to={OtherAuthRoutes.forgotPassword}
+              className="rounded text-sm text-brand-grey underline-offset-4 hover:text-brand-black hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </div>
-        <div className="w-full flex">
-          <Link
-            to={OtherAuthRoutes.forgotPassword}
-            className="text-brand-black text-sm ml-auto hover:underline"
-          >
-            Forgot password?
-          </Link>
-        </div>
-
-        <div className="py-6 w-full">
-          <Button
-            type="submit"
-            variant="solid"
-            size="lg"
-            className="bg-brand-black text-brand-white-100 font-semibold w-full"
-            radius="sm"
-          >
-            Sign in
-          </Button>
-        </div>
+        <Button
+          type="submit"
+          size="lg"
+          radius="sm"
+          className="w-full bg-brand-black font-semibold text-brand-white-100"
+          isLoading={isSubmitting}
+        >
+          Log in
+        </Button>
       </Form>
-      <div className="w-full">
-        <p className="text-sm text-brand-grey text-center">
-          Don’t have an account?{" "}
+
+      <div className="space-y-3 text-center text-sm text-brand-grey">
+        <p>
+          New to Stallfront?{" "}
           <Link
             to={AuthRoutes.createAccount}
-            className="text-brand-black font-semibold hover:underline"
+            className="rounded font-semibold text-brand-black hover:underline"
           >
-            Create account
+            Create an account
           </Link>
+        </p>
+        <p>
+          Just looking?{" "}
+          <button
+            type="button"
+            className="rounded font-semibold text-brand-black hover:underline disabled:opacity-50"
+            onClick={demo.start}
+            disabled={demo.isLoading}
+          >
+            {demo.isLoading ? "Opening the demo…" : "Open the demo store"}
+          </button>
         </p>
       </div>
     </div>

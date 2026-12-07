@@ -19,37 +19,47 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] Replace the starter README
 
 ## Phase 1: Mock API (MSW)
-- [ ] `src/api/`: typed client (axios) and shared zod contracts for requests and responses
-- [ ] `src/mocks/`: in-browser database (vendors, stores, onboarding, products, orders, coupons, payouts, reviews) saved to IndexedDB
-- [ ] Seed script: a demo vendor with about 90 days of realistic orders
-- [ ] Endpoint handlers: auth (signup, code check, login + 2FA, password reset), onboarding, products, orders, coupons, payouts, store
-- [ ] Simulated delay (200–600 ms) and an optional "chaos" switch that makes some requests fail
-- [ ] Demo codes shown on screen; uploads stored as blobs
-- [ ] A new store is approved automatically about 30 s after the vendor submits it
+- [x] `src/api/`: typed client (axios), with zod contracts that every response is checked against
+- [x] `src/mocks/`: in-browser database (users, stores, onboarding, products, orders, coupons, payouts, uploads) saved to IndexedDB
+- [x] Seed data: a demo seller ("Adire House") with 30 products and about 90 days of orders, the same for every visitor
+- [x] Endpoint handlers: auth (signup, code check, login + 2FA, password reset, demo login), onboarding, uploads, products, orders, coupons, dashboard, financials, payouts, demo reset
+- [x] Simulated delay (200–600 ms) and a "chaos" switch (`localStorage["sf:chaos"] = "1"`)
+- [x] Codes are returned as `demoCode` (the screens that show them come in Phase 2); uploads stored as blobs
+- [x] A new store is approved automatically 30 s after the seller submits it
+- [x] Vitest: 26 tests run the real client against the handlers in Node
+- [x] Auth screens: two layouts merged into one simpler shell with a single photo instead of the carousel; react-slick removed
 
-## Phase 2: Connect the flows
-- [ ] React Query hooks for each resource; real session handling
-- [ ] Protected route: sends a visitor to login, to onboarding or to the dashboard depending on their status
-- [ ] Save onboarding as a draft after each step; bring the file uploads back
-- [ ] Dashboard states (under review / approved) come from the real store status
+## Phase 2: Connect the flows ✓
+- [x] React Query hooks for the session, store and onboarding; one "stage" per visitor (guest, account type, onboarding, dashboard)
+- [x] Route guard: each route group admits one stage and sends everyone else where they belong
+- [x] Auth forms call the API, show server field errors on the right field, and show the demo code on screen (one shared code screen for sign-up, login and reset)
+- [x] Visitors outside Nigeria go to the waitlist; individual sellers are supported and skip the business steps
+- [x] Onboarding rebuilt as one route per section (`/onboarding/:section`), saved after every step and resumable after a reload; real uploads with previews
+- [x] Onboarding forms use real Nigerian data (36 states and the FCT, banks, CAC/TIN/NAFDAC formats); NAFDAC only asked for when it applies
+- [x] Review page summarises every section with edit links, then submits; the dashboard follows the real store status and switches to approved without a reload
+- [x] The mock database writes before it responds, so a save survives closing the tab
+- [x] Tests: 34 (API contract, onboarding order, durability, form rules)
 
-## Phase 3: Dashboard pages
-- [ ] Products: list, add/edit with images, categories, stock levels and low-stock alerts
-- [ ] Orders: list with filters, detail page, status changes (pending → shipped → delivered, returns)
-- [ ] Promotions: coupon codes
-- [ ] Financials: revenue (from orders), payouts
-- [ ] Store settings and account
-- [ ] Cut Messages and Expenses from the sidebar
+## Phase 3: Dashboard pages ✓
+- [x] New dashboard shell: ink sidebar on desktop, drawer menu on tablets, bottom tabs on phones; selling pages lock (and unlock by themselves) while a store is under review
+- [x] Products: list with status, category, low-stock and search filters kept in the URL; add and edit with up to six photos, naira prices, compare-at price, stock and alert level; drafts, archive and restore, delete (refused for products with orders)
+- [x] Orders: list with status counts, search and date range; detail page with items, totals, the seller's share after the fee, customer, history, and the next step as one button; cancelling and returns ask first
+- [x] Promotions: coupon codes with percentage or fixed discounts, minimum spend, usage limit and dates; pause with a switch; edit in a side panel with a live preview
+- [x] Payouts: next payout and bank account, earnings by period with a chart, payout history
+- [x] Settings: store details and logo, the seller's own details, password change (new API endpoints with tests)
+- [x] Messages and Expenses cut; the old placeholder dashboard widgets removed
+- [x] Tests: 49 (new endpoints, money and date formatting, product and coupon form rules)
 
-## Phase 4: Real data and demo account
-- [ ] KPIs, sales chart, top sellers and low-stock list calculated from the data
-- [ ] "Try the demo" sign-in button and a "Reset demo data" button
+## Phase 4: Real data and demo account ✓
+- [x] KPIs, sales chart, top sellers and low-stock list calculated from the data (done in Phase 3: the dashboard home shows what needs doing, sales and lists from the API)
+- [x] "Try the demo" sign-in button (done in Phase 1)
+- [x] "Reset demo data" button (Settings, demo account only; restores the demo seller's records and keeps other accounts and the current sign-in)
 
-## Phase 5: Polish and testing
-- [ ] Loading, empty and error states on every page; 404 page; error boundary
-- [ ] Accessibility and mobile checks
-- [ ] Vitest + Testing Library for forms and helper functions
-- [ ] Playwright test of the whole flow: sign up → onboard → add a product → fulfil an order
+## Phase 5: Polish and testing ✓
+- [x] Loading, empty and error states on every page; 404 page; error boundary (a crash, unknown page or failed code download shows in the dashboard's page area with the shell intact; a full page elsewhere)
+- [x] Accessibility and mobile checks (axe scan of 13 screens at desktop and phone size in `e2e/accessibility.spec.ts`; helper text contrast fixed; skip link)
+- [x] Testing Library tests for forms and helper functions (login, settings, route errors; helpers and schemas already covered)
+- [x] Playwright test of the whole flow: sign up → onboard → add a product → fulfil an order (`e2e/seller-journey.spec.ts`; new sellers now get a first order after their first product goes live)
 
 ## Phase 6: Ship
 - [ ] Deploy to Vercel (replaces the CodeDeploy setup)
