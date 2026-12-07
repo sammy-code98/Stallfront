@@ -50,6 +50,9 @@ export default {
           colors: {
             focus: "#020617",
             primary: { DEFAULT: "#020617", foreground: "#FFFFFF" },
+            // HeroUI's helper text (descriptions, counters) uses 400; its
+            // default zinc is 2.6:1 on white. Slate 500 meets 4.5:1.
+            foreground: { 400: "#64748B" },
           },
         },
       },

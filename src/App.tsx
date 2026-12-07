@@ -10,8 +10,12 @@ import Gate from "./auth/Gate";
 import HomeLayout from "./layouts/Home.layout";
 import AuthLayout from "./layouts/Auth.layout";
 import DashboardLayout from "./layouts/Dashboard.layout";
-import ErrorPage from "./pages/ErrorPage";
+import RouteError, { NotFoundPage } from "./pages/ErrorPage";
 import RequireApproved from "./pages/Dashboard/RequireApproved";
+import {
+  DashboardNotFound,
+  DashboardRouteError,
+} from "./pages/Dashboard/RouteError";
 
 const HomePage = lazy(() => import("./pages/Home"));
 const LoginPage = lazy(() => import("./pages/Auth/Login"));
@@ -58,7 +62,7 @@ const SettingsPage = lazy(() => import("./pages/Dashboard/Settings"));
  */
 export const router = createBrowserRouter([
   {
-    errorElement: <ErrorPage />,
+    errorElement: <RouteError />,
     children: [
       {
         element: <HomeLayout />,
@@ -130,37 +134,54 @@ export const router = createBrowserRouter([
             element: <DashboardLayout />,
             children: [
               {
-                path: "/dashboard",
-                element: <Navigate to={dashboardRoutes.home} replace />,
-              },
-              { path: dashboardRoutes.home, element: <DashboardHome /> },
-              { path: dashboardRoutes.settings, element: <SettingsPage /> },
-              {
-                // Selling pages need an approved store.
-                element: <RequireApproved />,
+                // A crash in one page shows in the page area; the shell stays.
+                errorElement: <DashboardRouteError />,
                 children: [
-                  { path: dashboardRoutes.orders, element: <OrdersPage /> },
-                  { path: "/dashboard/orders/:id", element: <OrderDetail /> },
-                  { path: dashboardRoutes.products, element: <ProductsPage /> },
                   {
-                    path: dashboardRoutes.newProduct,
-                    element: <NewProductPage />,
+                    path: "/dashboard",
+                    element: <Navigate to={dashboardRoutes.home} replace />,
                   },
+                  { path: dashboardRoutes.home, element: <DashboardHome /> },
+                  { path: dashboardRoutes.settings, element: <SettingsPage /> },
                   {
-                    path: "/dashboard/products/:id",
-                    element: <EditProductPage />,
+                    // Selling pages need an approved store.
+                    element: <RequireApproved />,
+                    children: [
+                      { path: dashboardRoutes.orders, element: <OrdersPage /> },
+                      {
+                        path: "/dashboard/orders/:id",
+                        element: <OrderDetail />,
+                      },
+                      {
+                        path: dashboardRoutes.products,
+                        element: <ProductsPage />,
+                      },
+                      {
+                        path: dashboardRoutes.newProduct,
+                        element: <NewProductPage />,
+                      },
+                      {
+                        path: "/dashboard/products/:id",
+                        element: <EditProductPage />,
+                      },
+                      {
+                        path: dashboardRoutes.promotions,
+                        element: <PromotionsPage />,
+                      },
+                      {
+                        path: dashboardRoutes.payouts,
+                        element: <PayoutsPage />,
+                      },
+                    ],
                   },
-                  {
-                    path: dashboardRoutes.promotions,
-                    element: <PromotionsPage />,
-                  },
-                  { path: dashboardRoutes.payouts, element: <PayoutsPage /> },
+                  { path: "/dashboard/*", element: <DashboardNotFound /> },
                 ],
               },
             ],
           },
         ],
       },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);

@@ -217,6 +217,7 @@ Firm and plain: solid fills, 8px corners, semibold labels that name the action.
 - **Focus:** the border darkens to ink; links and custom controls get a 2px Night Market Ink outline with 3px offset.
 - **Error:** Alert Orange border and message under the field, written as what went wrong and how to fix it.
 - **Trailing controls:** password visibility toggles sit inside the field on the right, in muted grey.
+- **Helper text and counters:** 12px in #64748B (HeroUI's foreground-400, overridden from its default zinc, which fails contrast). Never lighter: small grey text must still meet 4.5:1 on Paper.
 
 ### Selected controls
 Radios, checkboxes and switches use Night Market Ink when selected (HeroUI's primary colour is set to ink). Marigold is never a control state.
@@ -225,6 +226,8 @@ Radios, checkboxes and switches use Night Market Ink when selected (HeroUI's pri
 - **Sidebar (1024px+):** a 15.5rem Night Market Ink column, sticky at full height: logo, the store (avatar, name, and "Under review", "Open for orders" or "Demo store, sample data"), six links, and the seller with a log-out button at the foot. The active link is Paper on a 10% Paper tint; the others are Paper at 65%. Links that need an approved store show a small lock until approval.
 - **Below 1024px:** a slim Paper top bar (store avatar and name, menu button) opens the same ink panel as a drawer from the left.
 - **Below 768px:** a bottom tab bar adds Home, Orders, Products and Payouts within thumb reach; an Alert Orange dot on Orders means new orders are waiting.
+- **Skip link:** the first Tab on any dashboard page shows "Skip to content", a Paper pill with an ink ring at the top left, which moves focus to the page area.
+- **Errors:** a page that crashes, can't be found or fails to download shows its message in the page area with Reload and Back to your dashboard; the sidebar stays. Outside the dashboard the same message gets a full page with the logo header. Neither uses an eyebrow or a big "404".
 - **Pages:** max 72rem wide, 40px gutters on desktop. Each opens with a page header: Title, one line of Slate Text saying what the page is for, and the page's main action on the right.
 
 ### Lists and tables

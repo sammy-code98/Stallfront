@@ -12,6 +12,17 @@ export const api = (path: string) => `${API_BASE_URL}${path}`;
 
 /** A new store is approved this long after the seller submits it. */
 export const APPROVAL_DELAY_MS = 30_000;
+/** A new seller's first order arrives this long after their first live product. */
+export const FIRST_ORDER_DELAY_MS = 20_000;
+
+/** Set `localStorage["sf:fast"] = "1"` to shorten both waits to two
+ *  seconds; the end-to-end test uses it. */
+function demoDelay(ms: number) {
+  const fast =
+    typeof localStorage !== "undefined" &&
+    localStorage.getItem("sf:fast") === "1";
+  return fast ? 2_000 : ms;
+}
 const CODE_TTL_MS = 10 * 60_000;
 
 export const settings = {
@@ -94,7 +105,7 @@ export function refreshStoreStatus(store: Store, now = Date.now()) {
   if (
     store.status === "under_review" &&
     store.submittedAt &&
-    now - Date.parse(store.submittedAt) >= APPROVAL_DELAY_MS
+    now - Date.parse(store.submittedAt) >= demoDelay(APPROVAL_DELAY_MS)
   ) {
     store.status = "approved";
     store.approvedAt = new Date(now).toISOString();
@@ -117,7 +128,65 @@ export function requireApprovedStore(user: UserRecord): Store {
       code: "store_not_approved",
     });
   }
+  deliverFirstOrder(user);
   return store;
+}
+
+/**
+ * Sends a new seller their first order a little while after their first
+ * product goes live, so a fresh account can try fulfilment end to end.
+ * Applied lazily, like approval. The demo store has its own orders.
+ */
+export function deliverFirstOrder(user: UserRecord, now = Date.now()) {
+  if (user.isDemo) return;
+  if (db.state.orders.some((o) => o.vendorId === user.id)) return;
+  const product = db.state.products
+    .filter((p) => p.vendorId === user.id && p.status === "active")
+    .filter((p) => p.stock > 0)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+  if (
+    !product ||
+    now - Date.parse(product.createdAt) < demoDelay(FIRST_ORDER_DELAY_MS)
+  ) {
+    return;
+  }
+
+  const at = new Date(now).toISOString();
+  const shippingFee = 2_500_00;
+  const number = db.state.nextOrderNumber++;
+  db.state.orders.push({
+    id: `ord_${number}`,
+    number: `SF-${number}`,
+    vendorId: user.id,
+    customer: {
+      name: "Chiamaka Obi",
+      email: "chiamaka.obi@example.com",
+      phone: "+234 802 555 0187",
+      city: "Lagos",
+      address: "14 Admiralty Way, Lekki Phase 1, Lagos",
+    },
+    items: [
+      {
+        productId: product.id,
+        name: product.name,
+        sku: product.sku,
+        unitPrice: product.price,
+        quantity: 1,
+      },
+    ],
+    subtotal: product.price,
+    discount: 0,
+    shippingFee,
+    total: product.price + shippingFee,
+    couponCode: null,
+    status: "pending",
+    timeline: [{ status: "pending", at }],
+    createdAt: at,
+    updatedAt: at,
+  });
+  product.stock -= 1;
+  product.updatedAt = at;
+  db.commit();
 }
 
 export function newId(prefix: string) {

@@ -55,11 +55,11 @@ Stallfront is a vendor dashboard for a multi-vendor e-commerce marketplace. Sell
 - [x] "Try the demo" sign-in button (done in Phase 1)
 - [x] "Reset demo data" button (Settings, demo account only; restores the demo seller's records and keeps other accounts and the current sign-in)
 
-## Phase 5: Polish and testing
-- [ ] Loading, empty and error states on every page; 404 page; error boundary
-- [ ] Accessibility and mobile checks
-- [ ] Testing Library tests for forms and helper functions (Vitest is already set up)
-- [ ] Playwright test of the whole flow: sign up → onboard → add a product → fulfil an order
+## Phase 5: Polish and testing ✓
+- [x] Loading, empty and error states on every page; 404 page; error boundary (a crash, unknown page or failed code download shows in the dashboard's page area with the shell intact; a full page elsewhere)
+- [x] Accessibility and mobile checks (axe scan of 13 screens at desktop and phone size in `e2e/accessibility.spec.ts`; helper text contrast fixed; skip link)
+- [x] Testing Library tests for forms and helper functions (login, settings, route errors; helpers and schemas already covered)
+- [x] Playwright test of the whole flow: sign up → onboard → add a product → fulfil an order (`e2e/seller-journey.spec.ts`; new sellers now get a first order after their first product goes live)
 
 ## Phase 6: Ship
 - [ ] Deploy to Vercel (replaces the CodeDeploy setup)

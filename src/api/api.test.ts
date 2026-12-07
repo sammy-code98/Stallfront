@@ -24,7 +24,7 @@ import {
   storeApi,
 } from "./endpoints";
 import { db, initDb, memoryPersistence } from "@/mocks/db";
-import { APPROVAL_DELAY_MS } from "@/mocks/http";
+import { APPROVAL_DELAY_MS, FIRST_ORDER_DELAY_MS } from "@/mocks/http";
 import { DEMO_EMAIL, DEMO_PASSWORD, seedDatabase } from "@/mocks/seed";
 
 async function rejection(promise: Promise<unknown>): Promise<ApiError> {
@@ -240,6 +240,30 @@ describe("onboarding", () => {
     vi.setSystemTime(Date.now() + APPROVAL_DELAY_MS + 1_000);
     expect((await storeApi.get()).status).toBe("approved");
     expect((await productsApi.list()).items).toEqual([]);
+    expect((await ordersApi.list()).total).toBe(0);
+
+    // The first order arrives a little after the first product goes live.
+    const product = await productsApi.create({
+      name: "Suya spice",
+      sku: "SUYA-1",
+      description: "",
+      category: "Food",
+      price: 3_500_00,
+      compareAtPrice: null,
+      stock: 10,
+      lowStockThreshold: 2,
+      status: "active",
+      images: [],
+    });
+    expect((await ordersApi.list()).total).toBe(0);
+    vi.setSystemTime(Date.now() + FIRST_ORDER_DELAY_MS + 1_000);
+    const { items } = await ordersApi.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ status: "pending", total: 6_000_00 });
+    expect((await productsApi.get(product.id)).stock).toBe(9);
+    // Only ever one.
+    vi.setSystemTime(Date.now() + FIRST_ORDER_DELAY_MS * 3);
+    expect((await ordersApi.list()).total).toBe(1);
   });
 
   it("makes businesses finish the business steps too", async () => {

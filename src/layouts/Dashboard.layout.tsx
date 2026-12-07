@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Drawer, DrawerBody, DrawerContent } from "@heroui/react";
 import { LuLock, LuLogOut, LuMenu, LuX } from "react-icons/lu";
@@ -6,7 +6,17 @@ import type { Store, User } from "@/api/contracts";
 import { useLogout, useMe, useOrderCounts, useStore } from "@/api/queries";
 import { AuthRoutes, dashboardRoutes } from "@/types/routes";
 import Logo from "@/assets/logo.svg";
+import { BlockSkeleton } from "@/components/Dashboard/ui/Skeleton";
 import { navItems } from "./dashboardNav";
+
+function PageSkeleton() {
+  return (
+    <div className="space-y-6">
+      <BlockSkeleton className="h-9 w-48" />
+      <BlockSkeleton className="h-64" />
+    </div>
+  );
+}
 
 function StoreAvatar({
   store,
@@ -188,6 +198,13 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-dvh bg-brand-white-100 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      {/* Lets keyboard users jump past the navigation on every page. */}
+      <a
+        href="#content"
+        className="fixed left-3 top-3 z-50 -translate-y-20 rounded-md bg-brand-white-100 px-4 py-2 font-semibold text-brand-black shadow-lg ring-2 ring-brand-black focus:translate-y-0 motion-safe:transition-transform"
+      >
+        Skip to content
+      </a>
       <aside className="hidden bg-brand-black3 lg:block">
         <div className="sticky top-0 h-dvh">
           <NavPanel {...panelProps} />
@@ -217,8 +234,15 @@ export default function DashboardLayout() {
           </button>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-5 pb-28 pt-6 sm:px-8 md:pb-16 lg:px-10 lg:pt-10">
-          <Outlet />
+        <main
+          id="content"
+          tabIndex={-1}
+          className="mx-auto outline-none w-full max-w-6xl px-5 pb-28 pt-6 sm:px-8 md:pb-16 lg:px-10 lg:pt-10"
+        >
+          {/* Page code loads on first visit; the shell stays while it does. */}
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

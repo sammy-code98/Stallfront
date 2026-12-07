@@ -13,3 +13,7 @@ export const button = {
   /** Solid, for confirming something destructive. */
   dangerSolid: "bg-[#B42F0A] font-semibold text-brand-white-100",
 } as const;
+
+/** A real link (it navigates) drawn like a 40px button; add a `button` style. */
+export const linkButton =
+  "inline-flex h-10 items-center justify-center rounded-small px-4 text-small transition-transform active:scale-[0.97] motion-reduce:transition-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";

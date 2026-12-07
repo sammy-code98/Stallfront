@@ -30,6 +30,8 @@ export function useOrderCounts(options: { enabled?: boolean } = {}) {
     queryFn: ordersApi.counts,
     enabled: options.enabled ?? true,
     staleTime: 30_000,
+    // Keeps the pending badge current when new orders come in.
+    refetchInterval: 60_000,
   });
 }
 
